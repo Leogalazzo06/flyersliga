@@ -240,7 +240,11 @@ const FUENTES_GF = ['Bebas+Neue', 'Barlow+Condensed:wght@500;600;700;800'];
 // calcular cuántos entran en cada flyer.
 const H = { cat: 40, zona: 26, fila: 28, sede: 15 };   // sede = renglón extra "CANCHA: X" bajo un partido
 // Alto de un partido: los que se juegan en otra cancha llevan un renglón extra
-const costoFila = (f) => H.fila + (f && f.nota && f.l ? H.sede : 0);
+// Dónde van el día y la hora: 'columnas' (a los costados del partido) o 'debajo' (renglón propio bajo el partido, deja todo el ancho a los nombres)
+let DIAHORA_DEFAULT = 'columnas';
+const altoSub = () => Math.max(H.sede, 17);   // alto del renglón de día/hora cuando va debajo
+const extraFila = (f) => (DIAHORA_DEFAULT === 'debajo' && f && !f.texto && (f.dia || f.hora)) ? altoSub() : (f && f.nota && f.l ? H.sede : 0);
+const costoFila = (f) => H.fila + extraFila(f);
 // Con escudos las filas son más altas para que el escudo se vea bien (se decide en render())
 const H_FILA = { normal: 28, escudos: 36 };
 let CAB_H = 128;   // alto de la cabecera celeste (cambia con la densidad)
@@ -741,7 +745,9 @@ function itemHtml(it, sc, ctx) {
     const fondo = alt ? COLOR.celesteFondo : 'transparent';
     const alto = px(H.fila * sc);
     const conSede = !!(it.nota && it.l);   // el local juega en otra cancha
-    const altoTotal = px((H.fila + (conSede ? H.sede : 0)) * sc);
+    const debajo = !!ctx.debajo;
+    const conSub = debajo && !it.texto && !!(it.dia || it.hora);   // día/hora en renglón propio bajo el partido
+    const altoTotal = px((H.fila + (conSub ? altoSub() : (conSede ? H.sede : 0))) * sc);
     const linea = TEMA.fila === 'linea' || TEMA.fila === 'punteada';
     const tarjeta = TEMA.fila === 'tarjeta' || TEMA.fila === 'sombra' || TEMA.fila === 'borde';
     const rChip = TEMA.chip === 'pildora' ? '9999px' : '4px';
@@ -760,10 +766,10 @@ function itemHtml(it, sc, ctx) {
         ? `background:transparent; border:1.5px dashed ${COLOR.acento}; color:${COLOR.acento};`
         : `background:${COLOR.celeste}; color:${COLOR.chipTexto};`;
     const wDia = Math.round(68 * k), wHora = Math.round(48 * k);
-    const dia = ctx.hayDia
+    const dia = (ctx.hayDia && !debajo)
         ? `<div style="display:flex; align-items:center; justify-content:center;">${it.dia ? `<span style="display:block; width:100%; box-sizing:border-box; text-align:center; background:${COLOR.chipBg}; border:1.5px solid ${COLOR.celesteSuave}; color:${COLOR.acento}; font-family:${TEXTO}; font-weight:800; font-size:${px(12.5 * k)}; line-height:1; padding:3px 0 2px; border-radius:${rChip}; letter-spacing:0.03em; white-space:nowrap;">${esc(it.dia)}</span>` : ''}</div>`
         : '';
-    const hora = ctx.hayHora
+    const hora = (ctx.hayHora && !debajo)
         ? `<div style="display:flex; align-items:center; justify-content:flex-start;">${it.hora ? `<span style="display:block; width:100%; box-sizing:border-box; text-align:center; ${estiloHora} font-family:${TITULAR}; font-size:${px(14 * k)}; line-height:1; padding:3px 0 2px; border-radius:${rChip}; letter-spacing:0.04em;">${esc(it.hora)}</span>` : ''}</div>`
         : '';
     if (it.texto) {
@@ -773,19 +779,20 @@ function itemHtml(it, sc, ctx) {
             ${it.hora ? `<span style="${estiloHora} font-family:${TITULAR}; font-size:${px(14 * k)}; line-height:1; padding:3px 6px 2px; border-radius:${rChip};">${esc(it.hora)}</span>` : ''}
             <span style="font-family:${TEXTO}; font-weight:800; font-size:${px(tam)}; line-height:1; color:${COLOR.tinta}; text-transform:uppercase; letter-spacing:0.02em; white-space:nowrap;">${esc(it.texto)}</span></div>`;
     }
-    const columnas = 3 + (ctx.hayDia ? 1 : 0) + (ctx.hayHora ? 1 : 0);
+    const hayDiaCol = ctx.hayDia && !debajo, hayHoraCol = ctx.hayHora && !debajo;
+    const columnas = 3 + (hayDiaCol ? 1 : 0) + (hayHoraCol ? 1 : 0);
     const wVs = ctx.hayRes ? (ctx.hayPen ? 104 : 70) : 38;   // ancho de la columna central (VS o marcador)
     const conMarcador = it.gl != null && it.gv != null;
     const conPen = conMarcador && it.pl != null && it.pv != null;   // definido por penales
     const penTxt = (n) => `<span style="font-size:0.72em; letter-spacing:0;">(${n})</span>`;
     const textoMarcador = conPen ? `${it.gl} ${penTxt(it.pl)} - ${penTxt(it.pv)} ${it.gv}` : `${it.gl} - ${it.gv}`;
-    const reservado = (ctx.hayDia ? wDia : 0) + (ctx.hayHora ? wHora : 0);
+    const reservado = (hayDiaCol ? wDia : 0) + (hayHoraCol ? wHora : 0);
     // Escudo: cuadrado fijo junto al "VS" (se reserva el lugar aunque falte, para que los nombres queden alineados)
     const escT = ctx.hayEscudos ? Math.round(H.fila * sc - 6) : 0;
     const escGap = 6;
     const anchoNombre = (ctx.anchoUtil - 12 - wVs - reservado - (columnas - 1) * 6) / 2 - 2 - (escT ? escT + escGap : 0);
     const nombre = (txt, align) => {
-        const tam = ajustar(txt, 18 * sc * DENS.fs, anchoNombre, 0.45);
+        const tam = ajustar(txt, 18 * sc * DENS.fs, anchoNombre, (hayDiaCol || hayHoraCol) ? 0.5 : 0.45);   // con día/hora en columnas queda menos ancho: se estima más prudente para que no se corte
         const estiloTxt = `font-family:${TEXTO}; font-weight:800; font-size:${px(tam)}; line-height:1; color:${COLOR.tinta}; text-transform:uppercase; letter-spacing:0.02em; white-space:nowrap; overflow:hidden;`;
         if (!escT) return `<div style="text-align:${align}; ${estiloTxt}">${esc(txt)}</div>`;
         const url = ctx.escudoDe ? ctx.escudoDe(txt) : '';
@@ -793,11 +800,16 @@ function itemHtml(it, sc, ctx) {
         const t = `<span style="display:block; min-width:0; ${estiloTxt}">${esc(txt)}</span>`;
         return `<div style="display:flex; align-items:center; gap:${escGap}px; min-width:0; justify-content:${align === 'right' ? 'flex-end' : 'flex-start'};">${align === 'right' ? t + caja : caja + t}</div>`;
     };
-    const cols = `${ctx.hayDia ? `${wDia}px ` : ''}${ctx.hayHora ? `${wHora}px ` : ''}minmax(0,1fr) ${wVs}px minmax(0,1fr)`;
-    const sede = conSede
+    const cols = `${hayDiaCol ? `${wDia}px ` : ''}${hayHoraCol ? `${wHora}px ` : ''}minmax(0,1fr) ${wVs}px minmax(0,1fr)`;
+    const sedeInterior = `<svg width="9" height="11" viewBox="0 0 24 30" style="flex-shrink:0; margin-top:1px;"><path fill-rule="evenodd" fill="${COLOR.acento}" d="M12 0C5.4 0 0 5.2 0 11.7 0 20 12 30 12 30s12-10 12-18.3C24 5.2 18.6 0 12 0zM12 16.5a4.8 4.8 0 100-9.6 4.8 4.8 0 000 9.6z"/></svg>
+            <span style="font-family:${TEXTO}; font-weight:800; font-size:${px(11.5 * k)}; line-height:1; letter-spacing:0.1em; color:${COLOR.acento}; text-transform:uppercase; white-space:nowrap;">Cancha: ${esc(it.nota)}</span>`;
+    const chipDiaSub = it.dia ? `<span style="display:block; background:${COLOR.chipBg}; border:1.5px solid ${COLOR.celesteSuave}; color:${COLOR.acento}; font-family:${TEXTO}; font-weight:800; font-size:${px(12 * k)}; line-height:1; padding:2px 8px 1px; border-radius:${rChip}; letter-spacing:0.04em; white-space:nowrap;">${esc(it.dia)}</span>` : '';
+    const chipHoraSub = it.hora ? `<span style="display:block; ${estiloHora} font-family:${TITULAR}; font-size:${px(13.5 * k)}; line-height:1; padding:2px 8px 1px; border-radius:${rChip}; letter-spacing:0.04em; white-space:nowrap;">${esc(it.hora)}</span>` : '';
+    const sede = conSub
+        ? `<div style="height:${px(altoSub() * sc)}; display:flex; align-items:center; justify-content:center; gap:7px;">${chipDiaSub}${chipHoraSub}${conSede ? `<span style="display:flex; align-items:center; gap:4px; margin-left:3px;">${sedeInterior}</span>` : ''}</div>`
+        : conSede
         ? `<div style="height:${px(H.sede * sc)}; display:flex; align-items:flex-start; justify-content:center; gap:4px;">
-            <svg width="9" height="11" viewBox="0 0 24 30" style="flex-shrink:0; margin-top:1px;"><path fill-rule="evenodd" fill="${COLOR.acento}" d="M12 0C5.4 0 0 5.2 0 11.7 0 20 12 30 12 30s12-10 12-18.3C24 5.2 18.6 0 12 0zM12 16.5a4.8 4.8 0 100-9.6 4.8 4.8 0 000 9.6z"/></svg>
-            <span style="font-family:${TEXTO}; font-weight:800; font-size:${px(11.5 * k)}; line-height:1; letter-spacing:0.1em; color:${COLOR.acento}; text-transform:uppercase; white-space:nowrap;">Cancha: ${esc(it.nota)}</span>
+            ${sedeInterior}
         </div>`
         : '';
     return `<div style="${base}">
@@ -833,6 +845,7 @@ function htmlFlyer(pag, i, total, c) {
         nFila: 0,
         hayHora: pag.items.some(it => it.t === 'fila' && it.hora),
         hayDia: pag.items.some(it => it.t === 'fila' && it.dia),
+        debajo: DIAHORA_DEFAULT === 'debajo',
         hayRes: pag.items.some(it => it.t === 'fila' && it.gl != null),
         hayPen: pag.items.some(it => it.t === 'fila' && it.pl != null),
         anchoUtil: f.ancho - MARGEN * 2,
@@ -1297,6 +1310,7 @@ const ESTADO_INICIAL = {
     logoSubido: '',
     logosExtra: [],        // logos que van al lado del de la liga: [{ u: data URL, r: ancho/alto }]
     logosEstilo: 'capsula',   // 'capsula' | 'circulos' | 'libre'
+    diaHora: 'columnas',      // dónde van el día y la hora: 'columnas' | 'debajo'
     pieImgs: [],           // imágenes del pie de cada flyer (data URL), sobre un fondo blanco redondeado
     pieImgMostrar: true,
     usarEscudos: true,
@@ -1358,6 +1372,7 @@ function cargarEstado() {
                 .map(x => (typeof x === 'string' ? { u: x, r: 1 } : { u: String((x && x.u) || ''), r: Number(x && x.r) || 1 }))
                 .filter(x => RE_IMG_DATA.test(x.u)).slice(0, MAX_LOGOS_EXTRA);
             if (e.logosEstilo !== 'circulos' && e.logosEstilo !== 'libre') e.logosEstilo = 'capsula';
+            if (e.diaHora !== 'debajo') e.diaHora = 'columnas';
             e.subirFlyers = e.subirFlyers !== false;
             e.equipos = leerEquipos();
             return e;
@@ -1433,6 +1448,7 @@ const pieImagenActual = () => (estado.pieImgMostrar !== false && Array.isArray(e
 function sincronizarLogosExtra() {
     LOGOS_EXTRA_DEFAULT = Array.isArray(estado.logosExtra) ? estado.logosExtra : [];
     LOGOS_ESTILO_DEFAULT = estado.logosEstilo || 'capsula';
+    DIAHORA_DEFAULT = estado.diaHora === 'debajo' ? 'debajo' : 'columnas';
 }
 
 // ---------- Render ----------
@@ -1732,6 +1748,14 @@ function construirDensidades() {
             <span class="tile-label">${d.label}</span><span class="tile-sub">${d.sub}</span>
         </button>`).join('');
     sincronizarDensidad();
+}
+function construirDiaHora() {
+    const op = [['columnas', 'En columnas', 'Al costado del partido'], ['debajo', 'Debajo', 'Renglón propio, más lugar a los nombres']];
+    $('tiles-diahora').innerHTML = op.map(([k, l, sub]) => `<button type="button" class="tile" data-diahora="${k}"><span class="tile-label">${l}</span><span class="tile-sub">${sub}</span></button>`).join('');
+    sincronizarDiaHora();
+}
+function sincronizarDiaHora() {
+    document.querySelectorAll('[data-diahora]').forEach(b => b.classList.toggle('tile-activo', b.dataset.diahora === estado.diaHora));
 }
 function sincronizarDensidad() {
     document.querySelectorAll('[data-densidad]').forEach(b => b.classList.toggle('tile-activo', b.dataset.densidad === estado.densidad));
@@ -2908,6 +2932,7 @@ function iniciarOrdenAuto() {
 async function iniciar() {
     sincronizarLogosExtra();
     construirLogosEstilo();
+    construirDiaHora();
     construirFormatos();
     construirDensidades();
     construirDisenos();
@@ -2931,6 +2956,12 @@ async function iniciar() {
         if (!b) return;
         estado.densidad = b.dataset.densidad;
         guardarEstado(); sincronizarDensidad(); render();
+    });
+    $('tiles-diahora').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-diahora]');
+        if (!b) return;
+        estado.diaHora = b.dataset.diahora;
+        guardarEstado(); sincronizarDiaHora(); render();
     });
     $('tiles-formato').addEventListener('click', (e) => {
         const b = e.target.closest('[data-formato]');
