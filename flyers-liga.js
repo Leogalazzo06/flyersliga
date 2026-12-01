@@ -45,7 +45,8 @@ const BASE_COLORES = {
 };
 
 // Diseños disponibles. Además de los colores, cambian la forma de la cabecera
-// ('diagonal' | 'recta' | 'curva'), de la barra de categoría ('inclinada' | 'plana' | 'pildora'), de las filas ('cinta' | 'linea' | 'tarjeta')
+// ('diagonal' | 'recta' | 'curva' | 'rayas' | 'pico' | 'ondas'), de la barra de categoría ('inclinada' | 'plana' | 'pildora' | 'flecha' | 'marco' | 'subrayado'),
+// de las filas ('cinta' | 'linea' | 'tarjeta' | 'sombra' | 'borde' | 'punteada'), del dibujo de fondo ('patron': 'cesped' | 'diagonal' | 'puntos')
 // y de los chips de hora ('pildora' = redondeados).
 const DISENOS = {
     clasico: { label: 'Celeste clásico', sub: 'Blanco y celeste',
@@ -137,6 +138,88 @@ const DISENOS = {
             chipTexto: '#FFFFFF', catTexto: '#FFFFFF', catSombra: 'rgba(0,0,0,0)',
             cabA: '#1E3A8A', cabB: '#2563EB', cabBorde: '#93C5FD', pieA: '#2563EB', pieB: '#1E3A8A', pieBorde: '#93C5FD',
             sombraTitulo: 'rgba(0,0,0,0)', logoSombra: 'rgba(37,99,235,0.35)', logoTexto: '#1D4ED8', marca: '#2563EB',
+        } },
+    // ---- Estilos nuevos: cabeceras con rayas de camiseta, picos u ondas; categorías en flecha o marco; filas con sombra o borde ----
+    cesped: { label: 'Césped', sub: 'Verde con rayas de cancha',
+        cab: 'rayas', cat: 'flecha', fila: 'sombra', chip: 'pildora', patron: 'cesped', marca: false,
+        colores: {
+            fondo: '#F4FAF0', tinta: '#12341C', celeste: '#2E9B4B', celesteClaro: '#5FC46E',
+            celesteSuave: '#C5E5C9', celesteFondo: '#E8F5E8', azul: '#14703A', acento: '#14703A',
+            chipTexto: '#FFFFFF', catTexto: '#FFFFFF', catSombra: 'rgba(0,0,0,0)',
+            cabA: '#14703A', cabB: '#1C8A48', cabBorde: '#F5C518', pieA: '#14703A', pieB: '#1C8A48', pieBorde: '#F5C518',
+            sombraTitulo: 'rgba(5,40,18,0.55)', logoSombra: 'rgba(245,197,24,0.8)', logoTexto: '#14703A', marca: '#2E9B4B',
+        } },
+    albiceleste: { label: 'Albiceleste', sub: 'Franjas celestes con detalle dorado',
+        cab: 'rayas', cat: 'flecha', fila: 'borde', chip: 'pildora', patron: 'ninguno', marca: false,
+        colores: {
+            fondo: '#FFFFFF', tinta: '#0E3355', celeste: '#4F9BD6', celesteClaro: '#8CC3EB',
+            celesteSuave: '#CDE4F5', celesteFondo: '#EEF6FC', azul: '#1F6FB2', acento: '#1F6FB2',
+            chipTexto: '#FFFFFF', catTexto: '#FFFFFF', catSombra: 'rgba(0,0,0,0)',
+            cabA: '#4F9BD6', cabB: '#7DB8E6', cabBorde: '#F6B40E', pieA: '#4F9BD6', pieB: '#7DB8E6', pieBorde: '#F6B40E',
+            sombraTitulo: 'rgba(14,51,85,0.55)', logoSombra: 'rgba(246,180,14,0.8)', logoTexto: '#1F6FB2', marca: '#4F9BD6',
+        } },
+    bordo: { label: 'Bordó', sub: 'Bordó y blanco, con pico central',
+        cab: 'pico', cat: 'flecha', fila: 'borde', chip: 'pildora', patron: 'ninguno', marca: false,
+        colores: {
+            fondo: '#FFFBFA', tinta: '#3A0F1B', celeste: '#9B1B3C', celesteClaro: '#C2415F',
+            celesteSuave: '#EBC4CD', celesteFondo: '#FBEFF1', azul: '#7A1233', acento: '#7A1233',
+            chipTexto: '#FFFFFF', catTexto: '#FFFFFF', catSombra: 'rgba(0,0,0,0)',
+            cabA: '#6E0F2B', cabB: '#A32245', cabBorde: '#E3B341', pieA: '#A32245', pieB: '#6E0F2B', pieBorde: '#E3B341',
+            sombraTitulo: 'rgba(0,0,0,0.4)', logoSombra: 'rgba(227,179,65,0.7)', logoTexto: '#7A1233', marca: '#9B1B3C',
+        } },
+    oceano: { label: 'Océano', sub: 'Ondas azules y turquesa',
+        cab: 'ondas', cat: 'pildora', fila: 'tarjeta', chip: 'pildora', patron: 'ninguno', marca: false,
+        colores: {
+            fondo: '#F2FAFD', tinta: '#0A2F45', celeste: '#1796C2', celesteClaro: '#4FC3E0',
+            celesteSuave: '#BFE5F1', celesteFondo: '#E6F5FA', azul: '#0B5C85', acento: '#0B5C85',
+            chipTexto: '#FFFFFF', catTexto: '#FFFFFF', catSombra: 'rgba(0,0,0,0)',
+            cabA: '#0B4F7A', cabB: '#1796C2', cabBorde: '#7FD6EC', pieA: '#1796C2', pieB: '#0B4F7A', pieBorde: '#7FD6EC',
+            sombraTitulo: 'rgba(0,30,60,0.35)', logoSombra: 'rgba(11,92,133,0.35)', logoTexto: '#0B5C85', marca: '#1796C2',
+        } },
+    medianoche: { label: 'Medianoche dorada', sub: 'Azul noche con marcos dorados',
+        cab: 'pico', cat: 'marco', fila: 'borde', chip: 'pildora', patron: 'diagonal', marca: false,
+        colores: {
+            fondo: '#0B1226', tinta: '#F2EBD6', celeste: '#E2B33C', celesteClaro: '#F3D273',
+            celesteSuave: '#3A3F5C', celesteFondo: '#121B38', azul: '#E2B33C', acento: '#F3D273',
+            chipBg: '#121B38', chipTexto: '#0B1226', catTexto: '#0B1226', catSombra: 'rgba(0,0,0,0)',
+            cabA: '#16224A', cabB: '#0F1A3A', cabBorde: '#E2B33C', pieA: '#0F1A3A', pieB: '#16224A', pieBorde: '#E2B33C',
+            sombraTitulo: 'rgba(226,179,60,0.35)', logoSombra: 'rgba(226,179,60,0.7)', logoTexto: '#16224A', marca: '#E2B33C',
+        } },
+    carbon: { label: 'Carbón y naranja', sub: 'Oscuro, naranja intenso y flechas',
+        cab: 'recta', cat: 'flecha', fila: 'punteada', chip: 'pildora', patron: 'diagonal', marca: false,
+        colores: {
+            fondo: '#16181D', tinta: '#F4F4F5', celeste: '#FF7A1A', celesteClaro: '#FFA24D',
+            celesteSuave: '#3B3F48', celesteFondo: '#20232A', azul: '#FF7A1A', acento: '#FFA24D',
+            chipBg: '#20232A', chipTexto: '#16181D', catTexto: '#16181D', catSombra: 'rgba(0,0,0,0)',
+            cabA: '#22252C', cabB: '#2F333C', cabBorde: '#FF7A1A', pieA: '#2F333C', pieB: '#22252C', pieBorde: '#FF7A1A',
+            sombraTitulo: 'rgba(255,122,26,0.5)', logoSombra: 'rgba(255,122,26,0.6)', logoTexto: '#16181D', marca: '#FF7A1A',
+        } },
+    pop: { label: 'Pop rosa', sub: 'Rosa y violeta, ondas y puntos',
+        cab: 'ondas', cat: 'pildora', fila: 'sombra', chip: 'pildora', patron: 'puntos', marca: false,
+        colores: {
+            fondo: '#FFF6FA', tinta: '#3B0D2E', celeste: '#E8398F', celesteClaro: '#F78AC0',
+            celesteSuave: '#F8CCE2', celesteFondo: '#FFEAF3', azul: '#9D1F66', acento: '#B0196F',
+            chipTexto: '#FFFFFF', catTexto: '#FFFFFF', catSombra: 'rgba(0,0,0,0)',
+            cabA: '#A21CAF', cabB: '#E8398F', cabBorde: '#F9A8D4', pieA: '#E8398F', pieB: '#A21CAF', pieBorde: '#F9A8D4',
+            sombraTitulo: 'rgba(70,0,60,0.35)', logoSombra: 'rgba(232,57,143,0.4)', logoTexto: '#A21CAF', marca: '#E8398F',
+        } },
+    retro: { label: 'Retro', sub: 'Papel crema, rojo ladrillo y marcos',
+        cab: 'rayas', cat: 'marco', fila: 'punteada', patron: 'puntos', marca: false,
+        colores: {
+            fondo: '#F8F0DC', tinta: '#3A2616', celeste: '#C4452B', celesteClaro: '#E26A4C',
+            celesteSuave: '#E3D3AE', celesteFondo: '#F1E6C8', azul: '#9A2F1B', acento: '#9A2F1B',
+            chipBg: '#FFF8E6', chipTexto: '#FFF8E6', catTexto: '#FFF8E6', catSombra: 'rgba(0,0,0,0)',
+            cabA: '#B93E25', cabB: '#D55A3C', cabBorde: '#3A2616', pieA: '#D55A3C', pieB: '#B93E25', pieBorde: '#3A2616',
+            sombraTitulo: 'rgba(58,38,22,0.55)', logoSombra: 'rgba(58,38,22,0.5)', logoTexto: '#9A2F1B', marca: '#C4452B',
+        } },
+    amarillo: { label: 'Amarillo y negro', sub: 'Contraste fuerte, pico y flechas',
+        cab: 'pico', cat: 'flecha', fila: 'linea', patron: 'ninguno', marca: false,
+        colores: {
+            fondo: '#FFFFFF', tinta: '#111111', celeste: '#F5B700', celesteClaro: '#FFD23F',
+            celesteSuave: '#F5E1A0', celesteFondo: '#FFF7D6', azul: '#111111', acento: '#111111',
+            chipTexto: '#111111', catTexto: '#111111', catSombra: 'rgba(0,0,0,0)',
+            cabA: '#111111', cabB: '#26262A', cabBorde: '#F5B700', pieA: '#26262A', pieB: '#111111', pieBorde: '#F5B700',
+            sombraTitulo: 'rgba(245,183,0,0.6)', logoSombra: 'rgba(245,183,0,0.8)', logoTexto: '#111111', marca: '#F5B700',
         } },
 };
 const COLOR = { ...BASE_COLORES };
@@ -492,6 +575,128 @@ function logoHtml(logo, tam = 84) {
     return `<div style="${caja}"><span style="font-family:${TITULAR}; font-size:${Math.round(tam * 0.25)}px; line-height:1; color:${COLOR.logoTexto}; letter-spacing:0.03em; text-align:center;">A.F.<br>O.CH</span></div>`;
 }
 
+// Color #rrggbb -> rgba() con transparencia (para los dibujos de fondo)
+function hexA(hex, a) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ''));
+    if (!m) return `rgba(0,0,0,${a})`;
+    const n = parseInt(m[1], 16);
+    return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+}
+
+// Logos que se suman al de la liga (se completan desde la página; htmlFlyer los usa si no le llegan en `c`)
+let LOGOS_EXTRA_DEFAULT = [];          // [{ u: data URL, r: ancho/alto }]
+let LOGOS_ESTILO_DEFAULT = 'capsula';  // 'capsula' | 'circulos' | 'libre'
+
+// Logo de la liga + hasta 4 logos más al lado. Devuelve { html, ancho } (el ancho sirve para acomodar el título).
+function logosHtml(logo, tam, extras, estilo, anchoMax) {
+    const lista = (extras || []).filter(x => x && x.u).slice(0, 4);
+    if (!lista.length) return { html: logoHtml(logo, tam), ancho: tam };
+    const n = lista.length;
+    const R = Math.round;
+    const ratio = (x) => Math.max(0.2, Math.min(5, Number(x.r) || 1));
+    const ligaImg = logo
+        ? `<img src="${logo}" alt="A.F.O.CH" draggable="false" style="max-width:${R(tam * 0.81)}px; max-height:${R(tam * 0.81)}px; object-fit:contain; display:block;" />`
+        : `<span style="font-family:${TITULAR}; font-size:${R(tam * 0.25)}px; line-height:1; color:${COLOR.logoTexto}; letter-spacing:0.03em; text-align:center;">A.F.<br>O.CH</span>`;
+    const sombra = `box-shadow:0 3px 0 ${COLOR.logoSombra};`;
+
+    if (estilo === 'circulos') {
+        const g = R(tam * 0.1);
+        let d = R(tam * 0.8);
+        if (tam + n * (d + g) > anchoMax) d = Math.max(28, Math.floor((anchoMax - tam) / n - g));
+        const circ = lista.map(x => `<div style="width:${d}px; height:${d}px; flex-shrink:0; border-radius:9999px; background:#fff; display:flex; align-items:center; justify-content:center; overflow:hidden; ${sombra}"><img src="${x.u}" alt="" draggable="false" style="max-width:${R(d * 0.8)}px; max-height:${R(d * 0.8)}px; object-fit:contain; display:block;" /></div>`).join('');
+        const ancho = tam + n * (d + g);
+        return { ancho, html: `<div style="display:flex; align-items:center; gap:${g}px; height:${tam}px; width:${ancho}px;">${logoHtml(logo, tam)}${circ}</div>` };
+    }
+
+    // Anchos de cada logo según su proporción, achicados todos juntos si no entran
+    const medidas = (alto, minK, maxK, fijo, gapTotal) => {
+        let hE = alto;
+        let w = lista.map(x => Math.max(R(hE * minK), Math.min(R(hE * maxK), R(hE * ratio(x)))));
+        const suma = w.reduce((a, b) => a + b, 0);
+        const libre = anchoMax - fijo - gapTotal;
+        if (suma > libre) {
+            const k = Math.max(0.45, libre / suma);
+            hE = R(hE * k);
+            w = w.map(v => Math.max(12, R(v * k)));
+        }
+        return { hE, w };
+    };
+
+    if (estilo === 'libre') {
+        const g = R(tam * 0.16);
+        const { hE, w } = medidas(R(tam * 0.78), 0.6, 2.2, tam, g * n);
+        const imgs = lista.map((x, i) => `<img src="${x.u}" alt="" draggable="false" style="width:${w[i]}px; height:${hE}px; flex-shrink:0; object-fit:contain; display:block; filter:drop-shadow(0 2px 0 rgba(0,0,0,0.28));" />`).join('');
+        const ancho = tam + g * n + w.reduce((a, b) => a + b, 0);
+        return { ancho, html: `<div style="display:flex; align-items:center; gap:${g}px; height:${tam}px; width:${ancho}px;">${logoHtml(logo, tam)}${imgs}</div>` };
+    }
+
+    // 'capsula': un solo fondo blanco redondeado con todos los logos separados por una línea fina
+    const g = R(tam * 0.13), padD = R(tam * 0.1), sepW = 2;
+    const { hE, w } = medidas(R(tam * 0.66), 0.7, 2.1, tam + sepW + padD, g * (n + 1));
+    const imgs = lista.map((x, i) => `<img src="${x.u}" alt="" draggable="false" style="width:${w[i]}px; height:${hE}px; flex-shrink:0; object-fit:contain; display:block;" />`).join('');
+    const ancho = tam + sepW + padD + g * (n + 1) + w.reduce((a, b) => a + b, 0);
+    return { ancho, html: `<div style="height:${tam}px; width:${ancho}px; border-radius:9999px; background:#fff; display:flex; align-items:center; gap:${g}px; padding-right:${padD}px; box-sizing:border-box; ${sombra}">
+        <div style="width:${tam}px; height:${tam}px; flex-shrink:0; display:flex; align-items:center; justify-content:center;">${ligaImg}</div>
+        <span style="width:${sepW}px; height:${R(tam * 0.5)}px; flex-shrink:0; border-radius:2px; background:${COLOR.celesteSuave};"></span>${imgs}</div>` };
+}
+
+// Forma de la cabecera y de la barra inferior. La capa de atrás (el borde de color) mide 10 px más que la de adelante.
+// W = ancho del flyer, hC / hP = alto de la cabecera / del pie (capa de adelante).
+function geometriaCab(tipo, W, hC, hP) {
+    const R = (n) => Math.round(n * 10) / 10;
+    const poli = (pts) => `polygon(${pts.map(([x, y]) => `${R(x)}px ${R(y)}px`).join(', ')})`;
+    const onda = (alto, amp, fase, arriba) => {
+        const N = 54, lam = W / 2.4, pts = [];
+        for (let i = 0; i <= N; i++) {
+            const x = W * i / N;
+            const y = amp * (1 + Math.sin(2 * Math.PI * x / lam + fase));
+            pts.push([x, arriba ? y : alto - y]);
+        }
+        return pts;
+    };
+    if (tipo === 'ondas') {
+        const aC = 9, aP = 5;
+        return {
+            cabFrente: poli([[0, 0], [W, 0], ...onda(hC, aC, 0, false).reverse()]),
+            cabAtras: poli([[0, 0], [W, 0], ...onda(hC + 10, aC, 0.9, false).reverse()]),
+            pieFrente: poli([...onda(hP, aP, 0, true), [W, hP], [0, hP]]),
+            pieAtras: poli([...onda(hP + 10, aP, 0.9, true), [W, hP + 10], [0, hP + 10]]),
+            radCab: '', radPie: '',
+        };
+    }
+    if (tipo === 'pico') {
+        const nC = 14, nP = 12;
+        return {
+            cabFrente: poli([[0, 0], [W, 0], [W, hC - nC], [W / 2, hC], [0, hC - nC]]),
+            cabAtras: poli([[0, 0], [W, 0], [W, hC + 10 - nC], [W / 2, hC + 10], [0, hC + 10 - nC]]),
+            pieFrente: poli([[0, nP], [W / 2, 0], [W, nP], [W, hP], [0, hP]]),
+            pieAtras: poli([[0, nP], [W / 2, 0], [W, nP], [W, hP + 10], [0, hP + 10]]),
+            radCab: '', radPie: '',
+        };
+    }
+    const curva = tipo === 'curva';
+    const recta = tipo === 'recta' || tipo === 'rayas' || curva;
+    return {
+        cabAtras:  recta ? 'none' : 'polygon(0 0, 100% 0, 100% calc(100% - 4px), 0 100%)',
+        cabFrente: recta ? 'none' : 'polygon(0 0, 100% 0, 100% calc(100% - 18px), 0 100%)',
+        pieAtras:  recta ? 'none' : 'polygon(0 12px, 100% 2px, 100% 100%, 0 100%)',
+        pieFrente: recta ? 'none' : 'polygon(0 14px, 100% 0, 100% 100%, 0 100%)',
+        radCab: curva ? 'border-radius:0 0 30px 30px;' : '',
+        radPie: curva ? 'border-radius:30px 30px 0 0;' : '',
+    };
+}
+
+// Dibujo suave de fondo (césped cortado, diagonales o puntos) con el color de marca del diseño
+function patronFondoHtml(tipo, color) {
+    const fondos = {
+        cesped:   `repeating-linear-gradient(180deg, ${hexA(color, 0.09)} 0px, ${hexA(color, 0.09)} 46px, transparent 46px, transparent 92px)`,
+        diagonal: `repeating-linear-gradient(135deg, ${hexA(color, 0.07)} 0px, ${hexA(color, 0.07)} 12px, transparent 12px, transparent 26px)`,
+        puntos:   `radial-gradient(circle, ${hexA(color, 0.2)} 1.7px, transparent 2px) 0 0 / 16px 16px`,
+    };
+    const bg = fondos[tipo];
+    return bg ? `<div style="position:absolute; left:0; top:0; right:0; bottom:0; background:${bg};"></div>` : '';
+}
+
 function itemHtml(it, sc, ctx) {
     if (it.t === 'html') return it.html;   // bloque ya armado (lo usa la pestaña Posiciones)
     if (it.t === 'cat') {
@@ -504,10 +709,25 @@ function itemHtml(it, sc, ctx) {
             ? `height:100%; background:linear-gradient(90deg, ${COLOR.celeste}, ${COLOR.celesteClaro}); border-left:7px solid ${COLOR.cabBorde}; border-radius:2px; display:flex; align-items:center; padding:0 14px; box-sizing:border-box;`
             : `height:100%; background:linear-gradient(90deg, ${COLOR.celeste}, ${COLOR.celesteClaro}); transform:skewX(-10deg); border-radius:4px; display:flex; align-items:center; padding:0 18px; box-shadow:3px 3px 0 ${COLOR.catSombra};`;
         const txt = plana ? '' : 'transform:skewX(10deg);';
-        return `<div style="height:${px(H.cat * sc)}; padding-top:${px(10 * sc * (H.cat / 40))}; box-sizing:border-box;">
-            <div style="${barra}">
-                <span style="display:block; ${txt} font-family:${TITULAR}; font-size:${px(tam)}; line-height:1; color:${COLOR.catTexto}; letter-spacing:0.04em; white-space:nowrap; text-transform:uppercase;">${esc(it.txt)}</span>
-            </div></div>`;
+        const envolver = (inner) => `<div style="height:${px(H.cat * sc)}; padding-top:${px(10 * sc * (H.cat / 40))}; box-sizing:border-box;">${inner}</div>`;
+        const letra = (color) => `font-family:${TITULAR}; font-size:${px(tam)}; line-height:1; color:${color}; letter-spacing:0.04em; white-space:nowrap; text-transform:uppercase;`;
+        if (TEMA.cat === 'flecha') {   // etiqueta con punta + línea que sigue hasta el borde
+            return envolver(`<div style="height:100%; display:flex; align-items:center; gap:8px;">
+                <div style="height:100%; background:linear-gradient(90deg, ${COLOR.celeste}, ${COLOR.celesteClaro}); clip-path:polygon(0 0, calc(100% - 13px) 0, 100% 50%, calc(100% - 13px) 100%, 0 100%); padding:0 28px 0 16px; box-sizing:border-box; display:flex; align-items:center; flex-shrink:0; max-width:92%;">
+                    <span style="display:block; ${letra(COLOR.catTexto)}">${esc(it.txt)}</span></div>
+                <span style="flex:1; height:3px; background:${COLOR.celesteSuave}; border-radius:2px;"></span></div>`);
+        }
+        if (TEMA.cat === 'marco') {   // solo contorno
+            return envolver(`<div style="height:100%; border:2px solid ${COLOR.celeste}; border-radius:8px; background:transparent; display:flex; align-items:center; padding:0 14px; box-sizing:border-box;">
+                <span style="display:block; ${letra(COLOR.acento)}">${esc(it.txt)}</span></div>`);
+        }
+        if (TEMA.cat === 'subrayado') {   // texto con una línea gruesa debajo
+            return envolver(`<div style="height:100%; border-bottom:3px solid ${COLOR.celeste}; display:flex; align-items:flex-end; padding:0 4px 3px; box-sizing:border-box;">
+                <span style="display:block; ${letra(COLOR.tinta)}">${esc(it.txt)}</span></div>`);
+        }
+        return envolver(`<div style="${barra}">
+                <span style="display:block; ${txt} ${letra(COLOR.catTexto)}">${esc(it.txt)}</span>
+            </div>`);
     }
     if (it.t === 'zona') {
         return `<div style="height:${px(H.zona * sc)}; display:flex; align-items:center; gap:8px; padding:0 4px; box-sizing:border-box;">
@@ -522,13 +742,18 @@ function itemHtml(it, sc, ctx) {
     const alto = px(H.fila * sc);
     const conSede = !!(it.nota && it.l);   // el local juega en otra cancha
     const altoTotal = px((H.fila + (conSede ? H.sede : 0)) * sc);
-    const linea = TEMA.fila === 'linea';
-    const tarjeta = TEMA.fila === 'tarjeta';
+    const linea = TEMA.fila === 'linea' || TEMA.fila === 'punteada';
+    const tarjeta = TEMA.fila === 'tarjeta' || TEMA.fila === 'sombra' || TEMA.fila === 'borde';
     const rChip = TEMA.chip === 'pildora' ? '9999px' : '4px';
     // Tarjeta: fondo redondeado con borde fino y una barrita de color a la izquierda; el borde transparente de 2px deja aire entre partidos
+    const sombraTarj = TEMA.fila === 'sombra'
+        ? `box-shadow:0 2px 5px rgba(0,0,0,0.17), inset 4px 0 0 0 ${COLOR.celeste};`
+        : TEMA.fila === 'borde'
+            ? `background:transparent; box-shadow:inset 0 0 0 2px ${COLOR.celeste};`
+            : `box-shadow:inset 0 0 0 1px ${COLOR.celesteSuave}, inset 4px 0 0 0 ${COLOR.celeste};`;
     const base = tarjeta
-        ? `height:${altoTotal}; background:${COLOR.celesteFondo}; background-clip:padding-box; border-top:2px solid transparent; border-bottom:2px solid transparent; border-radius:12px; box-shadow:inset 0 0 0 1px ${COLOR.celesteSuave}, inset 4px 0 0 0 ${COLOR.celeste}; padding:0 10px; box-sizing:border-box;`
-        : `height:${altoTotal}; background:${linea ? 'transparent' : fondo}; ${linea ? `border-bottom:1px solid ${COLOR.celesteSuave};` : 'border-radius:6px;'} padding:0 6px; box-sizing:border-box;`;
+        ? `height:${altoTotal}; background:${COLOR.celesteFondo}; background-clip:padding-box; border-top:2px solid transparent; border-bottom:2px solid transparent; border-radius:${TEMA.fila === 'borde' ? '10px' : '12px'}; ${sombraTarj} padding:0 10px; box-sizing:border-box;`
+        : `height:${altoTotal}; background:${linea ? 'transparent' : fondo}; ${linea ? (TEMA.fila === 'punteada' ? `border-bottom:1.5px dashed ${COLOR.celesteClaro};` : `border-bottom:1px solid ${COLOR.celesteSuave};`) : 'border-radius:6px;'} padding:0 6px; box-sizing:border-box;`;
     const k = Math.min(sc, 1.1) * DENS.fs;   // las columnas de día y hora crecen menos que el resto
     // Los estados (PEN, A CONF...) se ven con borde punteado en lugar de relleno
     const estiloHora = it.pend
@@ -595,14 +820,13 @@ function htmlFlyer(pag, i, total, c) {
     const altoTit = Math.round(CAB_H * 0.656);
     const topTit = f.seguroSup + Math.round(centroCab - altoTit / 2);
     const topLogo = f.seguroSup + Math.max(4, Math.round(centroCab - tamLogo / 2));
-    const curva = TEMA.cab === 'curva';
-    const recta = TEMA.cab === 'recta' || curva;
-    const radCab = curva ? 'border-radius:0 0 30px 30px;' : '';
-    const radPie = curva ? 'border-radius:30px 30px 0 0;' : '';
-    const cabAtras  = recta ? 'none' : 'polygon(0 0, 100% 0, 100% calc(100% - 4px), 0 100%)';
-    const cabFrente = recta ? 'none' : 'polygon(0 0, 100% 0, 100% calc(100% - 18px), 0 100%)';
-    const pieAtras  = recta ? 'none' : 'polygon(0 12px, 100% 2px, 100% 100%, 0 100%)';
-    const pieFrente = recta ? 'none' : 'polygon(0 14px, 100% 0, 100% 100%, 0 100%)';
+    const geo = geometriaCab(TEMA.cab, f.ancho, CAB_H + f.seguroSup, PIE_H + f.seguroInf);
+    const { radCab, radPie, cabAtras, cabFrente, pieAtras, pieFrente } = geo;
+    const rayas = TEMA.cab === 'rayas';   // rayas verticales como una camiseta
+    const fondoCab = rayas ? `repeating-linear-gradient(90deg, ${COLOR.cabA} 0px, ${COLOR.cabA} 34px, ${COLOR.cabB} 34px, ${COLOR.cabB} 68px)` : `linear-gradient(110deg, ${COLOR.cabA} 0%, ${COLOR.cabB} 100%)`;
+    const fondoPie = rayas ? `repeating-linear-gradient(90deg, ${COLOR.pieA} 0px, ${COLOR.pieA} 34px, ${COLOR.pieB} 34px, ${COLOR.pieB} 68px)` : `linear-gradient(110deg, ${COLOR.pieA} 0%, ${COLOR.pieB} 100%)`;
+    const extrasLogos = Array.isArray(c.logosExtra) ? c.logosExtra : LOGOS_EXTRA_DEFAULT;
+    const grupoLogo = logosHtml(c.logo, tamLogo, extrasLogos, c.logosEstilo || LOGOS_ESTILO_DEFAULT, Math.round(f.ancho * 0.46));
     const avail = alturaUtil(f);
     const sc = Math.max(1, Math.min(1.35, avail / Math.max(pag.usado, 1)));
     const ctx = {
@@ -622,7 +846,7 @@ function htmlFlyer(pag, i, total, c) {
     // Título (se puede escribir en varias líneas)
     const lineasTitulo = (c.titulo || '').split('\n').map(s => s.trim()).filter(Boolean);
     const maxLinea = Math.max(...lineasTitulo.map(s => s.length), 1);
-    const anchoTitulo = f.ancho - (MARGEN + tamLogo + 14) - MARGEN;
+    const anchoTitulo = f.ancho - (MARGEN + grupoLogo.ancho + 14) - MARGEN;
     const tamTitulo = Math.min((lineasTitulo.length > 1 ? 36 : 46) * DENS.tit, anchoTitulo / (maxLinea * 0.44));
     const tituloHtml = lineasTitulo.map(s => esc(s)).join('<br>');
 
@@ -635,15 +859,18 @@ function htmlFlyer(pag, i, total, c) {
 
     return `<div data-flyer="${i}" style="position:relative; width:${f.ancho}px; height:${f.alto}px; background:${COLOR.fondo}; overflow:hidden; font-family:${TEXTO};">
 
+        <!-- Dibujo de fondo (césped, diagonales o puntos) -->
+        ${patronFondoHtml(TEMA.patron, COLOR.marca)}
+
         <!-- Marca de cancha (círculo central y línea media) -->
         <div style="position:absolute; left:${f.ancho / 2 - 150}px; top:${cuerpoTop + cuerpoAlto / 2 - 150}px; width:300px; height:300px; border-radius:9999px; border:5px solid ${COLOR.marca}; opacity:${TEMA.marca ? 0.07 : 0}; box-sizing:border-box;"></div>
         <div style="position:absolute; left:0; right:0; top:${cuerpoTop + cuerpoAlto / 2 - 2}px; height:5px; background:${COLOR.marca}; opacity:${TEMA.marca ? 0.07 : 0};"></div>
 
         <!-- Cabecera -->
         <div style="position:absolute; left:0; top:0; width:100%; height:${CAB_H + f.seguroSup + 10}px; background:${COLOR.cabBorde}; ${radCab} clip-path:${cabAtras};"></div>
-        <div style="position:absolute; left:0; top:0; width:100%; height:${CAB_H + f.seguroSup}px; background:linear-gradient(110deg, ${COLOR.cabA} 0%, ${COLOR.cabB} 100%); ${radCab} clip-path:${cabFrente};"></div>
-        <div style="position:absolute; left:${MARGEN}px; top:${topLogo}px;">${logoHtml(c.logo, tamLogo)}</div>
-        <div style="position:absolute; left:${MARGEN + tamLogo + 14}px; top:${topTit}px; width:${anchoTitulo}px; height:${altoTit}px; display:flex; flex-direction:column; justify-content:center;">
+        <div style="position:absolute; left:0; top:0; width:100%; height:${CAB_H + f.seguroSup}px; background:${fondoCab}; ${radCab} clip-path:${cabFrente};"></div>
+        <div style="position:absolute; left:${MARGEN}px; top:${topLogo}px;">${grupoLogo.html}</div>
+        <div style="position:absolute; left:${MARGEN + grupoLogo.ancho + 14}px; top:${topTit}px; width:${anchoTitulo}px; height:${altoTit}px; display:flex; flex-direction:column; justify-content:center;">
             <div style="font-family:${TITULAR}; font-size:${px(tamTitulo)}; line-height:0.98; color:${COLOR.cabTexto}; letter-spacing:0.03em; text-shadow:2px 2px 0 ${COLOR.sombraTitulo}; text-transform:uppercase;">${tituloHtml}</div>
             ${fecha ? `<div style="margin-top:${Math.round(7 * DENS.tit)}px;"><span style="display:inline-block; background:${COLOR.chipBg}; color:${COLOR.acento}; font-family:${TEXTO}; font-weight:800; font-size:${Math.round(15 * DENS.tit)}px; line-height:1; padding:${Math.round(4 * DENS.tit)}px 12px; border-radius:9999px; letter-spacing:0.08em; text-transform:uppercase; white-space:nowrap;">${esc(fecha)}</span></div>` : ''}
         </div>
@@ -653,7 +880,7 @@ function htmlFlyer(pag, i, total, c) {
 
         <!-- Barra inferior -->
         <div style="position:absolute; left:0; bottom:0; width:100%; height:${PIE_H + f.seguroInf + 10}px; background:${COLOR.pieBorde}; ${radPie} clip-path:${pieAtras};"></div>
-        <div style="position:absolute; left:0; bottom:0; width:100%; height:${PIE_H + f.seguroInf}px; background:linear-gradient(110deg, ${COLOR.pieA} 0%, ${COLOR.pieB} 100%); ${radPie} clip-path:${pieFrente};"></div>
+        <div style="position:absolute; left:0; bottom:0; width:100%; height:${PIE_H + f.seguroInf}px; background:${fondoPie}; ${radPie} clip-path:${pieFrente};"></div>
         <div style="position:absolute; left:${MARGEN}px; right:${MARGEN}px; bottom:${f.seguroInf}px; height:${PIE_H}px; display:flex; align-items:center; justify-content:${pieImg ? 'normal' : 'space-between'}; gap:${pieImg ? 10 : 0}px; padding-top:${Math.round(8 * PIE_H / 38)}px; box-sizing:border-box;">
             <span style="font-family:${TEXTO}; font-weight:800; font-size:${Math.round(15 * DENS.pieFs)}px; letter-spacing:0.1em; color:${COLOR.cabTexto}; text-transform:uppercase; white-space:nowrap; ${pieImg ? 'flex:1 1 0; min-width:0; overflow:hidden; text-overflow:ellipsis;' : ''}">${esc(pie)}</span>
             ${pieImg ? `<div style="flex:0 0 auto; max-width:62%; height:${altoPieImg}px; padding:0 14px; box-sizing:border-box; background:#fff; border-radius:9999px; display:flex; align-items:center; justify-content:center; gap:12px; overflow:hidden; box-shadow:0 2px 0 rgba(0,0,0,0.18);">${pieImgs.map(u => `<img src="${u}" alt="" draggable="false" style="height:${altoPieImg - 8}px; width:auto; min-width:0; flex:0 1 auto; object-fit:contain; display:block;" />`).join('')}</div>` : ''}
@@ -1004,6 +1231,8 @@ const CLAVE_LS = 'afoch_flyers_estado_v1';
 const CLAVE_EQ = 'afoch_flyers_equipos_v1';   // equipos y escudos van aparte: pesan más que el resto del estado
 const RE_IMG_DATA = /^data:image\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+$/i;
 const RE_IMG_URL = /^https:\/\/[^\s"'<>]+$/i;   // enlace a una imagen (Cloudinary)
+const MAX_PIE_IMGS = 6;      // se declara acá arriba porque cargarEstado() la usa al arrancar
+const MAX_LOGOS_EXTRA = 4;   // logos que se pueden sumar al lado del de la liga
 const TEXTO_EJEMPLO = `1ra y Sub-20
 Zona Sur - Fecha 6
 •  Marcelino Ugarte Vs. Deportivo Comercio – Miércoles 23/09 – 20:00 Hs
@@ -1066,6 +1295,8 @@ const ESTADO_INICIAL = {
     fecha: '',
     pie: 'A.F.O.CH',
     logoSubido: '',
+    logosExtra: [],        // logos que van al lado del de la liga: [{ u: data URL, r: ancho/alto }]
+    logosEstilo: 'capsula',   // 'capsula' | 'circulos' | 'libre'
     pieImgs: [],           // imágenes del pie de cada flyer (data URL), sobre un fondo blanco redondeado
     pieImgMostrar: true,
     usarEscudos: true,
@@ -1123,6 +1354,10 @@ function cargarEstado() {
             const listaPie = Array.isArray(g.pieImgs) ? g.pieImgs : (g.pieImg ? [g.pieImg] : []);
             e.pieImgs = listaPie.map(String).filter(u => RE_IMG_DATA.test(u)).slice(0, MAX_PIE_IMGS);
             delete e.pieImg;
+            e.logosExtra = (Array.isArray(g.logosExtra) ? g.logosExtra : [])
+                .map(x => (typeof x === 'string' ? { u: x, r: 1 } : { u: String((x && x.u) || ''), r: Number(x && x.r) || 1 }))
+                .filter(x => RE_IMG_DATA.test(x.u)).slice(0, MAX_LOGOS_EXTRA);
+            if (e.logosEstilo !== 'circulos' && e.logosEstilo !== 'libre') e.logosEstilo = 'capsula';
             e.subirFlyers = e.subirFlyers !== false;
             e.equipos = leerEquipos();
             return e;
@@ -1147,10 +1382,11 @@ function normalizarEquipo(x) {
     };
 }
 function guardarEstado() {
+    sincronizarLogosExtra();
     const { equipos, ...resto } = estado;
     try { localStorage.setItem(CLAVE_LS, JSON.stringify(resto)); }
     catch (err) {
-        try { localStorage.setItem(CLAVE_LS, JSON.stringify({ ...resto, logoSubido: '', pieImgs: [] })); } catch (e2) { /* sin storage */ }
+        try { localStorage.setItem(CLAVE_LS, JSON.stringify({ ...resto, logoSubido: '', logosExtra: [], pieImgs: [] })); } catch (e2) { /* sin storage */ }
     }
 }
 // Copia en este navegador (localStorage)
@@ -1191,8 +1427,13 @@ async function cargarLogoArchivo() {
     return logoArchivo;
 }
 const logoActual = () => estado.logoSubido || logoArchivo || '';
-const MAX_PIE_IMGS = 6;
 const pieImagenActual = () => (estado.pieImgMostrar !== false && Array.isArray(estado.pieImgs)) ? estado.pieImgs : [];
+
+// Pasa los logos extra y su estilo al armado de los flyers (también lo usa Posiciones, que arma su propio contexto)
+function sincronizarLogosExtra() {
+    LOGOS_EXTRA_DEFAULT = Array.isArray(estado.logosExtra) ? estado.logosExtra : [];
+    LOGOS_ESTILO_DEFAULT = estado.logosEstilo || 'capsula';
+}
 
 // ---------- Render ----------
 let temporizador = null;
@@ -1220,7 +1461,7 @@ function renderFlyers() {
     const paginas = repartir(bloques, alturaUtil(f));
     const total = paginas.length;
     const nPartidos = bloques.reduce((a, b) => a + b.filas.length, 0);
-    const contexto = { f, diseno: estado.diseno, logoTam: estado.logoTam, titulo: res ? estado.tituloRes : estado.titulo, fecha: estado.fecha, pie: estado.pie, pieImgs: pieImagenActual(), logo: logoActual(), escudoDe, hayEscudos };
+    const contexto = { f, diseno: estado.diseno, logoTam: estado.logoTam, titulo: res ? estado.tituloRes : estado.titulo, fecha: estado.fecha, pie: estado.pie, pieImgs: pieImagenActual(), logo: logoActual(), logosExtra: estado.logosExtra, logosEstilo: estado.logosEstilo, escudoDe, hayEscudos };
 
     $('resumen').textContent = total
         ? `${nPartidos} ${nPartidos === 1 ? 'partido' : 'partidos'} → ${total} ${total === 1 ? 'flyer' : 'flyers'}`
@@ -1498,9 +1739,11 @@ function sincronizarDensidad() {
 function construirDisenos() {
     $('tiles-diseno').innerHTML = Object.entries(DISENOS).map(([k, d]) => {
         const c = { ...BASE_COLORES, ...d.colores };
+        const cabMini = d.cab === 'rayas' ? `repeating-linear-gradient(90deg, ${c.cabA} 0 6px, ${c.cabB} 6px 12px)` : `linear-gradient(90deg, ${c.cabA}, ${c.cabB})`;
+        const radMini = (d.cab === 'curva' || d.cab === 'ondas') ? 'border-radius:0 0 0.5rem 0.5rem;' : (d.cab === 'pico' ? 'clip-path:polygon(0 0, 100% 0, 100% 80%, 50% 100%, 0 80%); border-bottom:0;' : '');
         return `<button type="button" class="tile" data-diseno="${k}">
             <span style="display:block; width:100%; height:1.35rem; border-radius:0.35rem; background:${c.fondo}; border:1px solid #cbd5e1; position:relative; overflow:hidden; margin-bottom:0.2rem;">
-                <span style="position:absolute; left:0; right:0; top:0; height:0.55rem; background:linear-gradient(90deg, ${c.cabA}, ${c.cabB}); border-bottom:2px solid ${c.cabBorde};"></span>
+                <span style="position:absolute; left:0; right:0; top:0; height:0.55rem; background:${cabMini}; border-bottom:2px solid ${c.cabBorde}; ${radMini}"></span>
                 <span style="position:absolute; left:6px; right:6px; bottom:3px; height:0.28rem; border-radius:2px; background:${c.celeste};"></span>
             </span>
             <span class="tile-label">${d.label}</span><span class="tile-sub">${d.sub}</span>
@@ -1531,6 +1774,67 @@ function llenarInputs() {
     $('btn-pie-img-quitar').classList.toggle('hidden', nPie < 2);
     $('lista-pie-img').innerHTML = estado.pieImgs.map((u, i) => `<div class="relative" style="width:3.4rem; height:3.4rem; border:1px solid #e2e8f0; border-radius:0.75rem; background:#fff; display:flex; align-items:center; justify-content:center;"><img src="${u}" alt="" style="max-width:85%; max-height:85%; object-fit:contain; display:block;"><button type="button" data-pie-quitar="${i}" title="Quitar esta imagen" aria-label="Quitar imagen ${i + 1}" style="position:absolute; top:-6px; right:-6px; width:1.2rem; height:1.2rem; border-radius:9999px; background:#b91c1c; color:#fff; font-size:0.75rem; font-weight:800; line-height:1; cursor:pointer;">×</button></div>`).join('');
     $('logo-tam-valor').textContent = `${Math.round(estado.logoTam / 84 * 100)}%`;
+    llenarLogosExtra();
+}
+
+// Panel "Más logos": miniaturas con flechas para ordenar y botón para quitar
+function llenarLogosExtra() {
+    const n = estado.logosExtra.length;
+    $('logos-extra-estado').textContent = n ? `${n} ${n === 1 ? 'logo cargado' : 'logos cargados'} (máx. ${MAX_LOGOS_EXTRA})` : 'Sin logos extra';
+    $('btn-logos-extra-quitar').classList.toggle('hidden', n < 2);
+    const btn = 'width:1.4rem; height:1.4rem; border-radius:9999px; border:1px solid #cbd5e1; background:#fff; color:#475569; font-size:0.8rem; font-weight:800; line-height:1; cursor:pointer;';
+    $('lista-logos-extra').innerHTML = estado.logosExtra.map((x, i) => `<div class="flex flex-col items-center gap-1">
+        <div class="relative" style="width:3.6rem; height:3.6rem; border:1px solid #e2e8f0; border-radius:0.75rem; background:#fff; display:flex; align-items:center; justify-content:center;"><img src="${x.u}" alt="" style="max-width:85%; max-height:85%; object-fit:contain; display:block;"><button type="button" data-logo-quitar="${i}" title="Quitar este logo" aria-label="Quitar logo ${i + 1}" style="position:absolute; top:-6px; right:-6px; width:1.2rem; height:1.2rem; border-radius:9999px; background:#b91c1c; color:#fff; font-size:0.75rem; font-weight:800; line-height:1; cursor:pointer;">×</button></div>
+        <div class="flex gap-1">
+            <button type="button" data-logo-mover="${i}:-1" ${i === 0 ? 'disabled' : ''} title="Mover a la izquierda" aria-label="Mover logo ${i + 1} a la izquierda" style="${btn} ${i === 0 ? 'opacity:0.35; cursor:default;' : ''}">‹</button>
+            <button type="button" data-logo-mover="${i}:1" ${i === n - 1 ? 'disabled' : ''} title="Mover a la derecha" aria-label="Mover logo ${i + 1} a la derecha" style="${btn} ${i === n - 1 ? 'opacity:0.35; cursor:default;' : ''}">›</button>
+        </div></div>`).join('');
+    document.querySelectorAll('[data-logos-estilo]').forEach(b => b.classList.toggle('tile-activo', b.dataset.logosEstilo === estado.logosEstilo));
+    $('tiles-logos-estilo').classList.toggle('opacity-50', n === 0);
+}
+
+function archivoALogoExtra(archivo) {
+    return new Promise((resolve, reject) => {
+        if (!archivo || !/^image\//.test(archivo.type)) { reject(new Error('no es una imagen')); return; }
+        const lector = new FileReader();
+        lector.onerror = reject;
+        lector.onload = () => {
+            const img = new Image();
+            img.onerror = reject;
+            img.onload = () => {
+                const w = img.naturalWidth || 1, h = img.naturalHeight || 1;
+                const esc2 = Math.min(1, 240 / h, 600 / w);   // alto máx. 240 px, ancho máx. 600 px (se guarda liviano)
+                const c = document.createElement('canvas');
+                c.width = Math.max(1, Math.round(w * esc2));
+                c.height = Math.max(1, Math.round(h * esc2));
+                c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                resolve({ u: c.toDataURL('image/png'), r: w / h });
+            };
+            img.src = lector.result;
+        };
+        lector.readAsDataURL(archivo);
+    });
+}
+async function leerLogosExtra(archivos) {
+    const lista = Array.from(archivos || []);
+    if (!lista.length) return;
+    const lugar = MAX_LOGOS_EXTRA - estado.logosExtra.length;
+    if (lugar <= 0) { mostrarToast(`Ya hay ${MAX_LOGOS_EXTRA} logos: quitá alguno para agregar otro.`, 'error'); return; }
+    let fallo = 0;
+    for (const a of lista.slice(0, lugar)) {
+        try { estado.logosExtra.push(await archivoALogoExtra(a)); } catch (err) { fallo++; }
+    }
+    if (lista.length > lugar) mostrarToast(`Entran ${MAX_LOGOS_EXTRA} logos como máximo: se agregaron ${lugar}.`, 'error');
+    else if (fallo) mostrarToast(fallo === 1 ? 'No se pudo leer una de las imágenes.' : `No se pudieron leer ${fallo} imágenes.`, 'error');
+    guardarEstado(); llenarInputs(); render();
+}
+function construirLogosEstilo() {
+    const estilos = [
+        ['capsula', 'Cápsula', 'Todos en un fondo blanco'],
+        ['circulos', 'Círculos', 'Uno por logo'],
+        ['libre', 'Sin fondo', 'Directo sobre la cabecera'],
+    ];
+    $('tiles-logos-estilo').innerHTML = estilos.map(([k, l, sub]) => `<button type="button" class="tile" data-logos-estilo="${k}"><span class="tile-label">${l}</span><span class="tile-sub">${sub}</span></button>`).join('');
 }
 
 function leerLogo(archivo) {
@@ -2602,6 +2906,8 @@ function iniciarOrdenAuto() {
 }
 
 async function iniciar() {
+    sincronizarLogosExtra();
+    construirLogosEstilo();
     construirFormatos();
     construirDensidades();
     construirDisenos();
@@ -2640,6 +2946,25 @@ async function iniciar() {
     $('btn-logo-tam-reset').addEventListener('click', () => { estado.logoTam = 84; guardarEstado(); llenarInputs(); render(); });
     $('in-logo').addEventListener('change', (e) => { leerLogo(e.target.files[0]); e.target.value = ''; });
     $('btn-logo-quitar').addEventListener('click', () => { estado.logoSubido = ''; guardarEstado(); llenarInputs(); render(); });
+    $('in-logos-extra').addEventListener('change', (e) => { const fs = Array.from(e.target.files || []); e.target.value = ''; leerLogosExtra(fs); });
+    $('btn-logos-extra-quitar').addEventListener('click', () => { estado.logosExtra = []; guardarEstado(); llenarInputs(); render(); });
+    $('lista-logos-extra').addEventListener('click', (e) => {
+        const q = e.target.closest('[data-logo-quitar]');
+        if (q) { estado.logosExtra.splice(Number(q.dataset.logoQuitar), 1); guardarEstado(); llenarInputs(); render(); return; }
+        const m = e.target.closest('[data-logo-mover]');
+        if (!m || m.disabled) return;
+        const [i, d] = m.dataset.logoMover.split(':').map(Number);
+        const j = i + d;
+        if (j < 0 || j >= estado.logosExtra.length) return;
+        [estado.logosExtra[i], estado.logosExtra[j]] = [estado.logosExtra[j], estado.logosExtra[i]];
+        guardarEstado(); llenarInputs(); render();
+    });
+    $('tiles-logos-estilo').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-logos-estilo]');
+        if (!b) return;
+        estado.logosEstilo = b.dataset.logosEstilo;
+        guardarEstado(); llenarInputs(); render();
+    });
     $('in-pie-img').addEventListener('change', (e) => { const fs = Array.from(e.target.files || []); e.target.value = ''; leerPieImgs(fs); });
     $('btn-pie-img-quitar').addEventListener('click', () => { estado.pieImgs = []; guardarEstado(); llenarInputs(); render(); });
     $('lista-pie-img').addEventListener('click', (e) => {
