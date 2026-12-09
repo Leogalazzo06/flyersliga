@@ -792,11 +792,26 @@ function itemHtml(it, sc, ctx) {
     const escGap = 6;
     const anchoNombre = (ctx.anchoUtil - 12 - wVs - reservado - (columnas - 1) * 6) / 2 - 2 - (escT ? escT + escGap : 0);
     const nombre = (txt, align) => {
-        const tam = ajustar(txt, 18 * sc * DENS.fs, anchoNombre, (hayDiaCol || hayHoraCol) ? 0.5 : 0.45);   // con día/hora en columnas queda menos ancho: se estima más prudente para que no se corte
+        // Rival sin confirmar: "M.Ugarte/Dep. Argentino" -> un escudo por cada posible rival, uno al lado del otro
+        const partes = String(txt).split('/').map(x => x.trim()).filter(Boolean).slice(0, 3);
+        const varios = partes.length > 1;
+        const escLado = varios ? Math.round(escT * (partes.length === 2 ? 0.8 : 0.62)) : escT;
+        const anchoGrupo = varios ? escLado * partes.length + 3 * (partes.length - 1) : escT;
+        const anchoTxt = anchoNombre - (escT ? anchoGrupo - escT : 0);
+        const tam = ajustar(txt, 18 * sc * DENS.fs, anchoTxt, (hayDiaCol || hayHoraCol) ? 0.5 : 0.45);   // con día/hora en columnas queda menos ancho: se estima más prudente para que no se corte
         const estiloTxt = `font-family:${TEXTO}; font-weight:800; font-size:${px(tam)}; line-height:1; color:${COLOR.tinta}; text-transform:uppercase; letter-spacing:0.02em; white-space:nowrap; overflow:hidden;`;
         if (!escT) return `<div style="text-align:${align}; ${estiloTxt}">${esc(txt)}</div>`;
-        const url = ctx.escudoDe ? ctx.escudoDe(txt) : '';
-        const caja = `<div style="width:${escT}px; height:${escT}px; flex-shrink:0; display:flex; align-items:center; justify-content:center;">${url ? `<img src="${url}" alt="" draggable="false" style="max-width:100%; max-height:100%; object-fit:contain; display:block;" />` : ''}</div>`;
+        const img = (url, lado) => `<img src="${url}" alt="" draggable="false" style="width:${lado}px; height:${lado}px; object-fit:contain; display:block; flex-shrink:0;" />`;
+        let caja;
+        if (varios) {
+            const urls = partes.map(x => (ctx.escudoDe ? ctx.escudoDe(x) : '')).filter(Boolean);
+            const orden = align === 'right' ? urls.slice().reverse() : urls;   // el primer rival queda más cerca del VS en ambos lados
+            caja = `<div style="height:${escT}px; flex-shrink:0; display:flex; align-items:center; justify-content:center; gap:3px;">${orden.map(u => img(u, escLado)).join('')}</div>`;
+            if (!urls.length) caja = `<div style="width:${escT}px; height:${escT}px; flex-shrink:0;"></div>`;
+        } else {
+            const url = ctx.escudoDe ? ctx.escudoDe(txt) : '';
+            caja = `<div style="width:${escT}px; height:${escT}px; flex-shrink:0; display:flex; align-items:center; justify-content:center;">${url ? `<img src="${url}" alt="" draggable="false" style="max-width:100%; max-height:100%; object-fit:contain; display:block;" />` : ''}</div>`;
+        }
         const t = `<span style="display:block; min-width:0; ${estiloTxt}">${esc(txt)}</span>`;
         return `<div style="display:flex; align-items:center; gap:${escGap}px; min-width:0; justify-content:${align === 'right' ? 'flex-end' : 'flex-start'};">${align === 'right' ? t + caja : caja + t}</div>`;
     };
