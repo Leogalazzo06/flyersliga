@@ -18,6 +18,7 @@
 //   *ZONA SUR F7*               -> zona / grupo dentro de la categoría
 //   * CAMPING FC VS DEP. ARG    -> partido (acepta *, - o • al inicio)
 //   16:30 - A VS B              -> partido con horario (opcional)
+//   A / B VS C 20:00 (A) - 19:00 (B) -> dos locales con horario cada uno (cada horario lleva su escudo)
 //   ---                         -> corte manual: empieza un flyer nuevo
 // ============================================================
 
@@ -243,7 +244,8 @@ const H = { cat: 40, zona: 26, fila: 28, sede: 15 };   // sede = renglón extra 
 // Dónde van el día y la hora: 'columnas' (a los costados del partido) o 'debajo' (renglón propio bajo el partido, deja todo el ancho a los nombres)
 let DIAHORA_DEFAULT = 'columnas';
 const altoSub = () => Math.max(H.sede, 17);   // alto del renglón de día/hora cuando va debajo
-const extraFila = (f) => (DIAHORA_DEFAULT === 'debajo' && f && !f.texto && (f.dia || f.hora)) ? altoSub() : (f && f.nota && f.l ? H.sede : 0);
+const altoDoble = () => Math.max(altoSub(), Math.round(H.fila * 0.75));   // renglón con los horarios de cada local (Unión / 90 Viviendas)
+const extraFila = (f) => (f && f.dobles && !f.texto) ? altoDoble() : (DIAHORA_DEFAULT === 'debajo' && f && !f.texto && (f.dia || f.hora)) ? altoSub() : (f && f.nota && f.l ? H.sede : 0);
 const costoFila = (f) => H.fila + extraFila(f);
 // Con escudos las filas son más altas para que el escudo se vea bien (se decide en render())
 const H_FILA = { normal: 28, escudos: 36 };
@@ -302,6 +304,8 @@ function etiquetaEstado(palabra) {
     if (p.startsWith('susp')) return 'SUSP';
     return 'POST';
 }
+// Un horario con su equipo entre paréntesis: "Sábado 19/12 20:00 (Unión)", "Viernes 18/12 19:00 (90 Viviendas)"
+const RE_HORARIO_EQ = /(?:\b(lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)\b)?[\s\-–—]*(?:(\d{1,2})\s*\/\s*(\d{1,2}))?[\s\-–—]*(\d{1,2})(?:\s*[:.]\s*(\d{2})\s*(?:hs?\b\.?)?|\s*hs?\b\.?)\s*\(\s*([^)]{2,40}?)\s*\)/gi;
 const horaDe = (h, m) => `${String(h).padStart(2, '0')}:${m || '00'}`;
 
 // Acepta cosas como:
@@ -314,7 +318,26 @@ const horaDe = (h, m) => `${String(h).padStart(2, '0')}:${m || '00'}`;
 //   16:30 - A VS B                                (horario al principio)
 function parsearFila(linea) {
     let t = linea.replace(/\t/g, ' ').replace(/^[*\-•·▪►>]+\s*/, '').replace(/\s+/g, ' ').trim();
-    let hora = '', dia = '', etiqueta = '', nota = '', pend = false;
+    let hora = '', dia = '', etiqueta = '', nota = '', pend = false, dobles = null;
+
+    // Dos locales, cada uno con su día y horario (se reconoce porque hay dos horarios con equipo entre paréntesis):
+    //   Unión / 90 Viviendas Vs. Dep. Comercio Sábado 19/12 20:00 (Unión) - Viernes 18/12 19:00 (90 Viviendas)
+    const hs = [...t.matchAll(RE_HORARIO_EQ)];
+    if (hs.length >= 2) {
+        const cabeza = t.slice(0, hs[0].index);
+        if (/\//.test(cabeza) && /\sVS\.?\s/i.test(cabeza)) {
+            const partes = cabeza.split(/\s+VS\.?\s+/i)[0].split(/\s*\/\s*/).map(x => x.trim()).filter(Boolean);
+            const norm = (x) => sinAcentos(x).replace(/\s+/g, ' ').trim();
+            dobles = hs.map(m => {
+                const eqTxt = m[6].trim(), k = norm(eqTxt);
+                const parte = partes.find(p => { const q = norm(p); return q === k || q.includes(k) || k.includes(q); });
+                const nombreDia = m[1] ? (DIAS_ABREV[m[1].toLowerCase()] || m[1].toUpperCase()) : '';
+                const fecha = m[2] ? `${m[2].padStart(2, '0')}/${m[3].padStart(2, '0')}` : '';
+                return { eq: parte || eqTxt, dia: [nombreDia, fecha].filter(Boolean).join(' '), hora: horaDe(m[4], m[5]) };
+            });
+            t = cabeza.trim();
+        }
+    }
 
     // Horario al principio: "16:30 - A VS B"
     const mh = t.match(/^(\d{1,2})\s*[:.hH]\s*(\d{2})\s*(?:hs?\b\.?)?\s*[-–—]\s*(.*)$/i);
@@ -354,7 +377,7 @@ function parsearFila(linea) {
         t = ml[2].trim();
     }
 
-    const base = { hora, pend: !!pend, dia, etiqueta, nota };
+    const base = { hora, pend: !!pend, dia, etiqueta, nota, ...(dobles ? { dobles } : {}) };
     const partes = t.split(/\s+VS\.?\s+/i);
     if (partes.length === 2 && partes[0].trim() && partes[1].trim()) {
         return { ...base, l: partes[0].trim(), v: partes[1].trim() };
@@ -747,7 +770,8 @@ function itemHtml(it, sc, ctx) {
     const conSede = !!(it.nota && it.l);   // el local juega en otra cancha
     const debajo = !!ctx.debajo;
     const conSub = debajo && !it.texto && !!(it.dia || it.hora);   // día/hora en renglón propio bajo el partido
-    const altoTotal = px((H.fila + (conSub ? altoSub() : (conSede ? H.sede : 0))) * sc);
+    const conDoble = !!it.dobles && !it.texto;   // dos locales, cada uno con su día/hora (renglón propio bajo el partido)
+    const altoTotal = px((H.fila + (conDoble ? altoDoble() : conSub ? altoSub() : (conSede ? H.sede : 0))) * sc);
     const linea = TEMA.fila === 'linea' || TEMA.fila === 'punteada';
     const tarjeta = TEMA.fila === 'tarjeta' || TEMA.fila === 'sombra' || TEMA.fila === 'borde';
     const rChip = TEMA.chip === 'pildora' ? '9999px' : '4px';
@@ -791,27 +815,20 @@ function itemHtml(it, sc, ctx) {
     const escT = ctx.hayEscudos ? Math.round(H.fila * sc - 6) : 0;
     const escGap = 6;
     const anchoNombre = (ctx.anchoUtil - 12 - wVs - reservado - (columnas - 1) * 6) / 2 - 2 - (escT ? escT + escGap : 0);
-    const nombre = (txt, align) => {
-        // Rival sin confirmar: "M.Ugarte/Dep. Argentino" -> un escudo por cada posible rival, uno al lado del otro
-        const partes = String(txt).split('/').map(x => x.trim()).filter(Boolean).slice(0, 3);
-        const varios = partes.length > 1;
-        const escLado = varios ? Math.round(escT * (partes.length === 2 ? 0.8 : 0.62)) : escT;
-        const anchoGrupo = varios ? escLado * partes.length + 3 * (partes.length - 1) : escT;
-        const anchoTxt = anchoNombre - (escT ? anchoGrupo - escT : 0);
+    // Con dos locales ("Unión / 90 Viviendas") van los dos escudos juntos, un poco más chicos
+    const escD = Math.round(escT * 0.82);
+    const nombre = (txt, align, doble) => {
+        const partes = doble ? txt.split(/\s*\/\s*/).filter(Boolean) : [txt];
+        const anchoCajas = doble ? partes.length * escD + (partes.length - 1) * 2 : escT;
+        const anchoTxt = anchoNombre + (escT ? escT - anchoCajas : 0);
         const tam = ajustar(txt, 18 * sc * DENS.fs, anchoTxt, (hayDiaCol || hayHoraCol) ? 0.5 : 0.45);   // con día/hora en columnas queda menos ancho: se estima más prudente para que no se corte
         const estiloTxt = `font-family:${TEXTO}; font-weight:800; font-size:${px(tam)}; line-height:1; color:${COLOR.tinta}; text-transform:uppercase; letter-spacing:0.02em; white-space:nowrap; overflow:hidden;`;
         if (!escT) return `<div style="text-align:${align}; ${estiloTxt}">${esc(txt)}</div>`;
-        const img = (url, lado) => `<img src="${url}" alt="" draggable="false" style="width:${lado}px; height:${lado}px; object-fit:contain; display:block; flex-shrink:0;" />`;
-        let caja;
-        if (varios) {
-            const urls = partes.map(x => (ctx.escudoDe ? ctx.escudoDe(x) : '')).filter(Boolean);
-            const orden = align === 'right' ? urls.slice().reverse() : urls;   // el primer rival queda más cerca del VS en ambos lados
-            caja = `<div style="height:${escT}px; flex-shrink:0; display:flex; align-items:center; justify-content:center; gap:3px;">${orden.map(u => img(u, escLado)).join('')}</div>`;
-            if (!urls.length) caja = `<div style="width:${escT}px; height:${escT}px; flex-shrink:0;"></div>`;
-        } else {
-            const url = ctx.escudoDe ? ctx.escudoDe(txt) : '';
-            caja = `<div style="width:${escT}px; height:${escT}px; flex-shrink:0; display:flex; align-items:center; justify-content:center;">${url ? `<img src="${url}" alt="" draggable="false" style="max-width:100%; max-height:100%; object-fit:contain; display:block;" />` : ''}</div>`;
-        }
+        const cajaDe = (n, t) => {
+            const url = ctx.escudoDe ? ctx.escudoDe(n) : '';
+            return `<div style="width:${t}px; height:${t}px; flex-shrink:0; display:flex; align-items:center; justify-content:center;">${url ? `<img src="${url}" alt="" draggable="false" style="max-width:100%; max-height:100%; object-fit:contain; display:block;" />` : ''}</div>`;
+        };
+        const caja = doble ? `<div style="display:flex; gap:2px; flex-shrink:0;">${partes.map(p => cajaDe(p, escD)).join('')}</div>` : cajaDe(txt, escT);
         const t = `<span style="display:block; min-width:0; ${estiloTxt}">${esc(txt)}</span>`;
         return `<div style="display:flex; align-items:center; gap:${escGap}px; min-width:0; justify-content:${align === 'right' ? 'flex-end' : 'flex-start'};">${align === 'right' ? t + caja : caja + t}</div>`;
     };
@@ -820,7 +837,20 @@ function itemHtml(it, sc, ctx) {
             <span style="font-family:${TEXTO}; font-weight:800; font-size:${px(11.5 * k)}; line-height:1; letter-spacing:0.1em; color:${COLOR.acento}; text-transform:uppercase; white-space:nowrap;">Cancha: ${esc(it.nota)}</span>`;
     const chipDiaSub = it.dia ? `<span style="display:block; background:${COLOR.chipBg}; border:1.5px solid ${COLOR.celesteSuave}; color:${COLOR.acento}; font-family:${TEXTO}; font-weight:800; font-size:${px(12 * k)}; line-height:1; padding:2px 8px 1px; border-radius:${rChip}; letter-spacing:0.04em; white-space:nowrap;">${esc(it.dia)}</span>` : '';
     const chipHoraSub = it.hora ? `<span style="display:block; ${estiloHora} font-family:${TITULAR}; font-size:${px(13.5 * k)}; line-height:1; padding:2px 8px 1px; border-radius:${rChip}; letter-spacing:0.04em; white-space:nowrap;">${esc(it.hora)}</span>` : '';
-    const sede = conSub
+    // Un grupo por local: escudo (o el nombre si no tiene escudo) + día + hora
+    const mini = Math.max(12, Math.round(altoDoble() * sc) - 5);
+    const grupoDoble = (d) => {
+        const u = (escT && ctx.escudoDe) ? ctx.escudoDe(d.eq) : '';
+        const ident = u
+            ? `<img src="${u}" alt="${esc(d.eq)}" draggable="false" style="width:${mini}px; height:${mini}px; object-fit:contain; display:block; flex-shrink:0;" />`
+            : `<span style="font-family:${TEXTO}; font-weight:800; font-size:${px(11.5 * k)}; line-height:1; color:${COLOR.tinta}; text-transform:uppercase; letter-spacing:0.02em; white-space:nowrap;">${esc(d.eq)}</span>`;
+        const cDia = d.dia ? `<span style="display:block; background:${COLOR.chipBg}; border:1.5px solid ${COLOR.celesteSuave}; color:${COLOR.acento}; font-family:${TEXTO}; font-weight:800; font-size:${px(12 * k)}; line-height:1; padding:2px 6px 1px; border-radius:${rChip}; letter-spacing:0.03em; white-space:nowrap;">${esc(d.dia)}</span>` : '';
+        const cHora = d.hora ? `<span style="display:block; background:${COLOR.celeste}; color:${COLOR.chipTexto}; font-family:${TITULAR}; font-size:${px(13.5 * k)}; line-height:1; padding:2px 6px 1px; border-radius:${rChip}; letter-spacing:0.04em; white-space:nowrap;">${esc(d.hora)}</span>` : '';
+        return `<span style="display:flex; align-items:center; gap:4px;">${ident}${cDia}${cHora}</span>`;
+    };
+    const sede = conDoble
+        ? `<div style="height:${px(altoDoble() * sc)}; display:flex; align-items:center; justify-content:center; gap:14px;">${it.dobles.map(grupoDoble).join('')}${conSede ? `<span style="display:flex; align-items:center; gap:4px; margin-left:3px;">${sedeInterior}</span>` : ''}</div>`
+        : conSub
         ? `<div style="height:${px(altoSub() * sc)}; display:flex; align-items:center; justify-content:center; gap:7px;">${chipDiaSub}${chipHoraSub}${conSede ? `<span style="display:flex; align-items:center; gap:4px; margin-left:3px;">${sedeInterior}</span>` : ''}</div>`
         : conSede
         ? `<div style="height:${px(H.sede * sc)}; display:flex; align-items:flex-start; justify-content:center; gap:4px;">
@@ -830,7 +860,7 @@ function itemHtml(it, sc, ctx) {
     return `<div style="${base}">
         <div style="height:${alto}; ${tarjeta ? 'margin-top:-2px; ' : ''}display:grid; grid-template-columns:${cols}; align-items:center; column-gap:6px;">
             ${dia}${hora}
-            ${nombre(it.l, 'right')}
+            ${nombre(it.l, 'right', conDoble)}
             <div style="display:flex; justify-content:center;">${conMarcador
                 ? `<span style="font-family:${TITULAR}; font-size:${px(18 * sc * DENS.fs)}; line-height:1; color:${COLOR.chipTexto}; background:${COLOR.celeste}; border-radius:${TEMA.chip === 'pildora' ? '9999px' : '6px'}; padding:4px 9px 3px; letter-spacing:0.06em; white-space:nowrap;">${textoMarcador}</span>`
                 : `<span style="font-family:${TITULAR}; font-size:${px(12 * sc * DENS.fs)}; line-height:1; color:${COLOR.acento}; background:${COLOR.chipBg}; border:1.5px solid ${COLOR.celesteSuave}; border-radius:9999px; padding:3px 6px 2px; letter-spacing:0.05em;">VS</span>`}</div>
@@ -999,7 +1029,12 @@ function armarPartidos(bloques, opts = {}) {
         const sede = sedeDeTitulo([b.cat, b.zona].filter(Boolean).join(' · '));
         const detalle = (b.zona && /^(zona|fecha|grupo)\b/i.test(b.zona)) ? b.zona : (b.cat || b.zona || '');
         const bandaTxt = [b.cat, b.zona].filter(Boolean).join(' - ');
-        b.filas.forEach(f => {
+        // "Unión / 90 Viviendas Vs. X" con dos horarios = dos partidos (cada local con su día y hora)
+        const filas = [];
+        b.filas.forEach(f0 => (f0.dobles && f0.l)
+            ? f0.dobles.forEach(d => filas.push({ ...f0, dobles: null, l: d.eq, dia: d.dia, hora: d.hora, pend: false }))
+            : filas.push(f0));
+        filas.forEach(f => {
             const partido = f.l ? `${f.l} vs. ${f.v}` : f.texto;
             let key = `${partido}|${f.dia || ''}`.toLowerCase().replace(/\s+/g, ' ');
             vistos[key] = (vistos[key] || 0) + 1;
@@ -1365,7 +1400,7 @@ function cargarEstado() {
             if (!DISENOS[e.diseno]) e.diseno = ESTADO_INICIAL.diseno;
             if (!DENSIDADES[e.densidad]) e.densidad = ESTADO_INICIAL.densidad;
             e.logoTam = Math.max(50, Math.min(124, Number(e.logoTam) || 84));
-            if (e.pestana !== 'arbitros' && e.pestana !== 'tabla' && e.pestana !== 'resultados' && e.pestana !== 'cruces') e.pestana = 'flyers';
+            if (e.pestana !== 'arbitros' && e.pestana !== 'tabla' && e.pestana !== 'resultados' && e.pestana !== 'cruces' && e.pestana !== 'goleadores') e.pestana = 'flyers';
             e.textoRes = typeof g.textoRes === 'string' ? g.textoRes : TEXTO_EJEMPLO_RES;
             e.tituloRes = typeof g.tituloRes === 'string' ? g.tituloRes : ESTADO_INICIAL.tituloRes;
             const tb = e.tabla;
@@ -1962,7 +1997,7 @@ function equiposDeProgramacion() {
     const vistos = new Map();
     [parsearProgramacion(estado.texto), parsearProgramacion(estado.textoArb), parsearResultados(estado.textoRes)].forEach(bl => bl.forEach(b => b.filas.forEach(f => {
         if (!f.l) return;
-        [f.l, f.v].forEach(n => { const k = sinAcentos(n).replace(/\s+/g, ' ').trim(); if (!vistos.has(k)) vistos.set(k, n); });
+        [...(f.dobles ? f.l.split(/\s*\/\s*/) : [f.l]), f.v].forEach(n => { const k = sinAcentos(n).replace(/\s+/g, ' ').trim(); if (!vistos.has(k)) vistos.set(k, n); });
     })));
     return [...vistos.values()];
 }
@@ -2190,6 +2225,7 @@ function renderActivo(lista = true) {
     if (estado.pestana === 'historial') return Promise.resolve();   // el historial no dibuja flyers
     if (estado.pestana === 'tabla') return window.tablaLiga ? window.tablaLiga.render() : Promise.resolve();
     if (estado.pestana === 'cruces') return window.crucesLiga ? window.crucesLiga.render() : Promise.resolve();
+    if (estado.pestana === 'goleadores') return window.goleadoresLiga ? window.goleadoresLiga.render() : Promise.resolve();
     return estado.pestana === 'arbitros' ? renderArb(lista) : render();
 }
 function renderDiferido(lista = true) {
@@ -2199,15 +2235,16 @@ function renderDiferido(lista = true) {
 }
 
 function aplicarPestana(p) {
-    const arb = p === 'arbitros', hist = p === 'historial', tab = p === 'tabla', res = p === 'resultados', cr = p === 'cruces';
+    const arb = p === 'arbitros', hist = p === 'historial', tab = p === 'tabla', res = p === 'resultados', cr = p === 'cruces', gol = p === 'goleadores';
     if (visorIdx >= 0) cerrarVisor();
-    $('vista-flyers').classList.toggle('hidden', arb || hist || tab || cr);
+    $('vista-flyers').classList.toggle('hidden', arb || hist || tab || cr || gol);
+    if ($('vista-goleadores')) $('vista-goleadores').classList.toggle('hidden', !gol);
     $('vista-cruces').classList.toggle('hidden', !cr);
     $('vista-tabla').classList.toggle('hidden', !tab);
     $('vista-arbitros').classList.toggle('hidden', !arb);
     $('vista-historial').classList.toggle('hidden', !hist);
     // La tarjeta (guardar/borrar) se mueve de una pestaña a la otra, pero cada pestaña tiene su propio texto
-    if (!hist && !tab && !cr) $(arb ? 'slot-prog-arb' : 'slot-prog-flyers').appendChild($('sec-programacion'));
+    if (!hist && !tab && !cr && !gol) $(arb ? 'slot-prog-arb' : 'slot-prog-flyers').appendChild($('sec-programacion'));
     // Cada pestaña tiene su propio cuadro de texto dentro de la misma tarjeta
     $('wrap-texto-flyers').classList.toggle('hidden', arb || res);
     $('wrap-texto-arb').classList.toggle('hidden', !arb);
@@ -2216,7 +2253,7 @@ function aplicarPestana(p) {
     $('fila-prog-guardar').classList.toggle('hidden', res);
     $('btn-ordenar').classList.toggle('hidden', res);
     $('in-titulo').value = res ? estado.tituloRes : estado.titulo;
-    if (!hist && !tab && !res && !cr) sincronizarBotonesProg();
+    if (!hist && !tab && !res && !cr && !gol) sincronizarBotonesProg();
     document.querySelectorAll('[data-pestana]').forEach(b => {
         const on = b.dataset.pestana === p;
         b.classList.toggle('tab-activa', on);
@@ -3068,6 +3105,11 @@ async function iniciar() {
             flyersActuales = nombres.map((nombre, i) => ({ nombre, nodo: $('export').querySelector(`[data-flyer="${i}"]`) }));
             if (visorIdx >= 0) pintarVisor();
         },
+    });
+
+    if (window.goleadoresLiga) window.goleadoresLiga.iniciar({
+        $, precargarEscudos, prepararFuentes, logo: logoActual, toast: mostrarToast,
+        escudoDe: () => { const b = crearBuscador(estado.equipos); return (n) => { const e = b(n); const u = (e && e.escudo) || ''; return cacheEscudos.get(u) || u; }; },
     });
 
     $('visor-cerrar').addEventListener('click', cerrarVisor);
