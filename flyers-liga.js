@@ -817,7 +817,8 @@ function itemHtml(it, sc, ctx) {
     const anchoNombre = (ctx.anchoUtil - 12 - wVs - reservado - (columnas - 1) * 6) / 2 - 2 - (escT ? escT + escGap : 0);
     // Con dos locales ("Unión / 90 Viviendas") van los dos escudos juntos, un poco más chicos
     const escD = Math.round(escT * 0.82);
-    const nombre = (txt, align, doble) => {
+    const nombre = (txt, align) => {
+        const doble = /\S\s*\/\s*\S/.test(txt);   // "Unión / 90 Viviendas": un escudo por equipo, sea local o visitante
         const partes = doble ? txt.split(/\s*\/\s*/).filter(Boolean) : [txt];
         const anchoCajas = doble ? partes.length * escD + (partes.length - 1) * 2 : escT;
         const anchoTxt = anchoNombre + (escT ? escT - anchoCajas : 0);
@@ -860,7 +861,7 @@ function itemHtml(it, sc, ctx) {
     return `<div style="${base}">
         <div style="height:${alto}; ${tarjeta ? 'margin-top:-2px; ' : ''}display:grid; grid-template-columns:${cols}; align-items:center; column-gap:6px;">
             ${dia}${hora}
-            ${nombre(it.l, 'right', conDoble)}
+            ${nombre(it.l, 'right')}
             <div style="display:flex; justify-content:center;">${conMarcador
                 ? `<span style="font-family:${TITULAR}; font-size:${px(18 * sc * DENS.fs)}; line-height:1; color:${COLOR.chipTexto}; background:${COLOR.celeste}; border-radius:${TEMA.chip === 'pildora' ? '9999px' : '6px'}; padding:4px 9px 3px; letter-spacing:0.06em; white-space:nowrap;">${textoMarcador}</span>`
                 : `<span style="font-family:${TITULAR}; font-size:${px(12 * sc * DENS.fs)}; line-height:1; color:${COLOR.acento}; background:${COLOR.chipBg}; border:1.5px solid ${COLOR.celesteSuave}; border-radius:9999px; padding:3px 6px 2px; letter-spacing:0.05em;">VS</span>`}</div>
@@ -1997,7 +1998,7 @@ function equiposDeProgramacion() {
     const vistos = new Map();
     [parsearProgramacion(estado.texto), parsearProgramacion(estado.textoArb), parsearResultados(estado.textoRes)].forEach(bl => bl.forEach(b => b.filas.forEach(f => {
         if (!f.l) return;
-        [...(f.dobles ? f.l.split(/\s*\/\s*/) : [f.l]), f.v].forEach(n => { const k = sinAcentos(n).replace(/\s+/g, ' ').trim(); if (!vistos.has(k)) vistos.set(k, n); });
+        [f.l, f.v].flatMap(n => String(n).split(/\s*\/\s*/)).filter(Boolean).forEach(n => { const k = sinAcentos(n).replace(/\s+/g, ' ').trim(); if (!vistos.has(k)) vistos.set(k, n); });
     })));
     return [...vistos.values()];
 }
