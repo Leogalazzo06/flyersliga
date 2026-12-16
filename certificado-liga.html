@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Certificado de reconocimiento | Liga A.F.O.CH</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;800&family=Cinzel:wght@500;700&family=Playfair+Display:wght@500;700;800&family=Bebas+Neue&family=Barlow+Condensed:wght@500;600;700;800&family=Lora:wght@400;600&family=Montserrat:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:#f1f5f9;color:#0f172a}
+.hd{background:linear-gradient(110deg,#0673C8,#35A7EA);color:#fff;padding:14px 20px}
+.hd h1{margin:0;font-size:18px;font-weight:800;font-style:italic;text-transform:uppercase}
+.hd p{margin:4px 0 0;font-size:11px;font-weight:600;opacity:.9}
+main{max-width:1280px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:minmax(0,400px) minmax(0,1fr);align-items:start}
+@media(max-width:820px){main{grid-template-columns:1fr}}
+section{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:14px;margin-bottom:12px}
+h2{margin:0 0 10px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.14em}
+h3{margin:12px 0 6px;font-size:10px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:.1em}
+label{display:block;font-size:11px;font-weight:800;color:#334155;margin-bottom:8px}
+input[type=text],textarea,select{width:100%;margin-top:4px;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;font:600 13px 'Plus Jakarta Sans',sans-serif;background:#f8fafc;color:#0f172a}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:8px 10px;border:2px solid #e2e8f0;border-radius:12px;background:#fff;cursor:pointer;font:800 12px 'Plus Jakarta Sans',sans-serif;color:#0f172a}
+.tile small{font-size:10px;font-weight:600;color:#94a3b8}
+.tile.on{border-color:#0673C8;background:#eff8ff}
+.sw{display:block;width:100%;height:24px;border-radius:6px;position:relative;margin-bottom:4px}
+.sw b{position:absolute;left:6px;right:6px;bottom:4px;height:5px;border-radius:3px}
+.btn{display:inline-block;font:800 12px 'Plus Jakarta Sans',sans-serif;padding:8px 14px;border-radius:99px;border:1px solid #cbd5e1;background:#fff;color:#475569;cursor:pointer}
+.btn.p{background:#0673C8;border-color:#0673C8;color:#fff;font-size:13px;padding:11px 22px}
+.btn:disabled{opacity:.55}
+.vw{position:sticky;top:12px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#pv>div{border-radius:6px;overflow:hidden;box-shadow:0 8px 28px rgba(15,23,42,.25)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);padding:10px 16px;border-radius:99px;color:#fff;font-size:12px;font-weight:700;background:#0b3a66;display:none}
+@page{size:A4 landscape;margin:0}
+@media print{
+ body>*{display:none!important}
+ body>#ex{display:block!important;position:static!important}
+ .pg{width:297mm;height:210mm;overflow:hidden;page-break-after:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .pg>div{zoom:1.1223}
+}
+</style>
+</head>
+<body>
+<div class="hd"><h1>Certificado de reconocimiento</h1><p>Liga A.F.O.CH · horizontal A4 · descargá en PNG o imprimí directo</p></div>
+<main>
+<div>
+  <section><h2>Destinatarios</h2>
+    <label>Uno por renglón: Nombre; Cargo; Club<textarea data-k="lista" rows="5"></textarea></label>
+    <label style="margin:0">Vista previa de<select id="sel"></select></label>
+  </section>
+  <section><h2>Textos</h2>
+    <label>Institución (arriba)<input type="text" data-k="org"></label>
+    <label>Título<input type="text" data-k="t1"></label>
+    <label>Subtítulo<input type="text" data-k="t2"></label>
+    <label>Leyenda sobre el nombre<input type="text" data-k="ley"></label>
+    <label>Texto del reconocimiento<textarea data-k="cuerpo" rows="3"></textarea></label>
+    <label>Lugar y fecha<input type="text" data-k="lugar"></label>
+    <label>Sello (año)<input type="text" data-k="sello"></label>
+  </section>
+  <section><h2>Firmas</h2>
+    <label>Firma izquierda: nombre<input type="text" data-k="f1n"></label>
+    <label>Firma izquierda: cargo<input type="text" data-k="f1c"></label>
+    <label>Firma derecha: nombre<input type="text" data-k="f2n"></label>
+    <label style="margin:0">Firma derecha: cargo<input type="text" data-k="f2c"></label>
+  </section>
+  <section><h2>Diseño</h2><div id="t-dis" class="g" style="margin-bottom:10px"></div><div id="t-tema" class="g"></div></section>
+  <section><h2>Tipografías</h2>
+    <h3 style="margin-top:0">Título y nombre</h3><div id="t-ft" class="g"></div>
+    <h3>Textos</h3><div id="t-fx" class="g"></div>
+  </section>
+  <section><h2>Escudos de los clubes</h2><div id="escudos"></div></section>
+  <section><h2>Logos</h2>
+    <label class="btn" style="margin:0 6px 8px 0">Logo de la liga<input id="flogo" type="file" accept="image/*" hidden></label>
+    <button type="button" class="btn" id="qlogo">Quitar</button><br>
+    <label class="btn" style="margin:0 6px 0 0">Logo extra para todos (opcional)<input id="flogo2" type="file" accept="image/*" hidden></label>
+    <button type="button" class="btn" id="qlogo2">Quitar</button>
+    <p style="margin:8px 0 0;font-size:10px;font-weight:600;color:#94a3b8">Si dejás afoch-logo.png junto a este archivo, se usa solo.</p>
+  </section>
+</div>
+<div class="vw">
+  <div class="bar"><select id="cal" style="width:auto;margin:0;border-radius:99px;font-weight:800"><option value="3">Normal · 3000 px</option><option value="4" selected>Alta · 4000 px</option><option value="5">Máxima · 5000 px</option></select><button type="button" class="btn p" id="dl">Descargar PNG</button><button type="button" class="btn" id="dla">Descargar todos</button><button type="button" class="btn" id="pr">Imprimir todos</button></div>
+  <div id="pv"></div>
+</div>
+</main>
+<div id="ex" style="position:fixed;left:-20000px;top:0;pointer-events:none" aria-hidden="true"></div>
+<div id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const TEMAS={
+ marfil:{n:'Marfil y azul',p1:'#FBF7EC',p2:'#F1E8D0',ink:'#0B2A4A',ac:'#B8892B',mut:'#4A5B70',fr:'#0B2A4A',sw:'#0B2A4A',bd1:'#0B2A4A',bd2:'#0673C8'},
+ azul:{n:'Azul y oro',p1:'#06182E',p2:'#0A4A8A',ink:'#FFFFFF',ac:'#F2C86B',mut:'#C7D6EA',fr:'#F2C86B',sw:'#0A4A8A',bd1:'#030D1A',bd2:'#06305C'},
+ bordo:{n:'Bordó y oro',p1:'#2B0A14',p2:'#5A1230',ink:'#FFFFFF',ac:'#F2C86B',mut:'#E9CFD6',fr:'#F2C86B',sw:'#5A1230',bd1:'#1A0409',bd2:'#3A0C1F'}
+};
+const DIS={inst:{n:'Institucional',s:'Franja lateral, moderno'},clasico:{n:'Clásico',s:'Doble marco y sello'}};
+const FT={'Cinzel':'Cinzel:wght@500;700','Playfair Display':'Playfair+Display:wght@500;700;800','Bebas Neue':'Bebas+Neue','Barlow Condensed':'Barlow+Condensed:wght@500;700;800'};
+const FX={'Lora':'Lora:wght@400;600','Montserrat':'Montserrat:wght@500;700'};
+const GF={...FT,...FX};
+const K='afoch_cert_v1';
+let S={lista:'Nombre y Apellido; Delegado; Club Atlético Ejemplo\nNombre y Apellido; Presidente; Club Deportivo Ejemplo',
+ org:'LIGA A.F.O.CH',t1:'CERTIFICADO',t2:'DE RECONOCIMIENTO',ley:'Se otorga el presente a',
+ cuerpo:'En reconocimiento a su compromiso, dedicación y valioso aporte al desarrollo del fútbol de nuestra región durante la temporada 2026.',
+ lugar:'Villa Ángela, Chaco, diciembre de 2026',sello:'2026',
+ f1n:'',f1c:'Presidente de la Liga',f2n:'',f2c:'Secretario de la Liga',
+ dis:'inst',tema:'marfil',ft:'Cinzel',fx:'Lora',idx:0,logo:'',logo2:''};
+try{Object.assign(S,JSON.parse(localStorage[K]||'{}'))}catch(e){}
+if(!TEMAS[S.tema])S.tema='marfil';if(!DIS[S.dis])S.dis='inst';if(!FT[S.ft])S.ft='Cinzel';if(!FX[S.fx])S.fx='Lora';
+S.logo='';S.logo2='';
+const guardar=()=>{try{const{logo,logo2,...r}=S;localStorage[K]=JSON.stringify(r)}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+let LOGO='';
+let ESC={};try{ESC=JSON.parse(localStorage.afoch_cert_esc||'{}')}catch(e){}
+const gEsc=()=>{try{localStorage.afoch_cert_esc=JSON.stringify(ESC)}catch(e){toast('No hay espacio para guardar más escudos.',1)}};
+let CL=[];
+function escudos(){
+ CL=[...new Set(items().map(a=>a.k).filter(Boolean))];
+ $('escudos').innerHTML=CL.length?CL.map((k,i)=>`<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span style="width:38px;height:38px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;display:flex;align-items:center;justify-content:center;flex:none">${ESC[k]?`<img src="${ESC[k]}" style="max-width:32px;max-height:32px">`:''}</span><b style="flex:1;font-size:11px;color:#334155">${esc(k)}</b><label class="btn" style="margin:0">Subir<input type="file" accept="image/*" data-esc="${i}" hidden></label>${ESC[k]?`<button type="button" class="btn" data-qesc="${i}">Quitar</button>`:''}</div>`).join(''):'<p style="margin:0;font-size:11px;font-weight:600;color:#94a3b8">Cargá el club en cada renglón de Destinatarios y acá aparece para subir su escudo.</p>';
+}
+const items=()=>{const a=S.lista.split('\n').map(l=>l.split(/[;|]/).map(s=>s.trim())).filter(a=>a[0]).map(a=>({n:a[0],c:a[1]||'',k:a[2]||''}));return a.length?a:[{n:'Nombre y Apellido',c:'',k:''}]};
+
+function seal(T){
+ let p='';for(let i=0;i<48;i++){const r=i%2?41:47,a=i*Math.PI/24;p+=`${(50+r*Math.sin(a)).toFixed(1)},${(50-r*Math.cos(a)).toFixed(1)} `}
+ return`<svg width="104" height="104" viewBox="0 0 100 100" style="display:block"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7DE94"/><stop offset=".5" stop-color="#D9A93A"/><stop offset="1" stop-color="#A97A1E"/></linearGradient></defs><polygon points="${p}" fill="url(#sg)"/><circle cx="50" cy="50" r="34" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/><circle cx="50" cy="50" r="30" fill="none" stroke="#7A5512" stroke-opacity=".5" stroke-width="1"/></svg>`;
+}
+
+function certA(it){
+ const T=TEMAS[S.tema],ft=`font-family:'${S.ft}';`,fx=`font-family:'${S.fx}';`,lg=S.logo||LOGO,l2=ESC[it.k]||S.logo2;
+ const im=(src,sz)=>src?`<img src="${src}" style="height:${sz}px;max-width:${sz*1.5}px;object-fit:contain;display:block">`:'';
+ const cor=['left:20px;top:20px','right:20px;top:20px','left:20px;bottom:20px','right:20px;bottom:20px'].map(p=>`<i style="position:absolute;${p};width:16px;height:16px;background:${T.ac};transform:rotate(45deg)"></i>`).join('');
+ const marca=lg?`<img src="${lg}" style="position:absolute;left:50%;top:53%;width:420px;transform:translate(-50%,-50%);opacity:.06;filter:grayscale(1)">`:'';
+ const firma=(n,c)=>`<div style="width:250px;text-align:center"><div style="border-top:1.5px solid ${T.ink};padding-top:7px">${n.trim()?`<div style="${fx}font-weight:600;font-size:16px;color:${T.ink}">${esc(n)}</div>`:''}<div style="${fx}font-size:14px;color:${T.mut};margin-top:2px">${esc(c)}</div></div></div>`;
+ const rule=`<span style="width:90px;height:2px;background:${T.ac}"></span>`;
+ return`<div style="position:relative;width:1000px;height:707px;overflow:hidden;background:linear-gradient(150deg,${T.p1},${T.p2});${fx}color:${T.ink}">
+ <div style="position:absolute;inset:16px;border:4px solid ${T.fr}"></div><div style="position:absolute;inset:28px;border:1.5px solid ${T.ac}"></div>${cor}${marca}
+ <div style="position:absolute;left:66px;top:48px">${im(lg,76)}</div><div style="position:absolute;right:66px;top:48px">${im(l2,76)}</div>
+ <div style="position:absolute;inset:0;padding:52px 110px 0;display:flex;flex-direction:column;align-items:center;text-align:center">
+  <div style="${fx}font-weight:700;font-size:14px;letter-spacing:.32em;color:${T.ac};text-transform:uppercase;min-height:18px">${esc(S.org)}</div>
+  <div style="margin-top:14px;line-height:1"><span data-fit="64" data-w="640" style="display:inline-block;white-space:nowrap;${ft}font-weight:700;letter-spacing:.08em;color:${T.ink}">${esc(S.t1)}</span></div>
+  <div style="margin-top:12px;display:flex;align-items:center;gap:16px">${rule}<span style="${fx}font-weight:700;font-size:20px;letter-spacing:.3em;color:${T.ac}">${esc(S.t2)}</span>${rule}</div>
+  <div style="margin-top:26px;${fx}font-size:17px;color:${T.mut}">${esc(S.ley)}</div>
+  <div style="margin-top:8px;line-height:1.15;border-bottom:2px solid ${T.ac};padding:0 20px 8px"><span data-fit="62" data-w="720" style="display:inline-block;white-space:nowrap;${ft}font-weight:700;color:${T.ink}">${esc(it.n)}</span></div>
+  ${it.c?`<div style="margin-top:14px;${ft}font-weight:700;font-size:22px;letter-spacing:.06em;color:${T.ac}">${esc(it.c)}</div>`:''}
+  ${it.k?`<div style="margin-top:4px;${fx}font-weight:600;font-size:18px;color:${T.ink}">${esc(it.k)}</div>`:''}
+  <div style="margin-top:16px;max-width:640px;${fx}font-size:16px;line-height:1.6;color:${T.mut}">${esc(S.cuerpo)}</div>
+  <div style="margin-top:14px;${fx}font-weight:600;font-size:15px;color:${T.ink}">${esc(S.lugar)}</div>
+ </div>
+ <div style="position:absolute;left:100px;right:100px;bottom:56px;display:flex;justify-content:space-between;align-items:flex-end">${firma(S.f1n,S.f1c)}<div style="position:relative;width:104px;height:104px;margin-bottom:-6px">${seal(T)}<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#5A3D08"><span style="${fx}font-weight:700;font-size:10px;letter-spacing:.12em">A.F.O.CH</span><span style="${ft}font-weight:700;font-size:26px;line-height:1.05">${esc(S.sello)}</span></div></div>${firma(S.f2n,S.f2c)}</div>
+ </div>`;
+}
+
+function cert(it){return S.dis==='inst'?certB(it):certA(it)}
+function certB(it){
+ const T=TEMAS[S.tema],ft=`font-family:'${S.ft}';`,fx=`font-family:'${S.fx}';`,lg=S.logo||LOGO,l2=ESC[it.k]||S.logo2;
+ const disc=(src,sz)=>`<div style="width:${sz}px;height:${sz}px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.3);flex:none">${src?`<img src="${src}" style="max-width:78%;max-height:78%;object-fit:contain">`:''}</div>`;
+ const firma=(n,c)=>`<div style="width:210px"><div style="height:1.5px;background:${T.ink};opacity:.8"></div><div style="padding-top:7px">${n.trim()?`<div style="${fx}font-weight:600;font-size:15px;color:${T.ink}">${esc(n)}</div>`:''}<div style="${fx}font-size:13px;color:${T.mut};margin-top:2px">${esc(c)}</div></div></div>`;
+ return`<div style="position:relative;width:1000px;height:707px;overflow:hidden;background:linear-gradient(150deg,${T.p1},${T.p2});${fx}color:${T.ink}">
+ <div style="position:absolute;left:0;top:0;bottom:0;width:290px;background:linear-gradient(170deg,${T.bd1},${T.bd2});overflow:hidden">
+  <div style="position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.045) 0 2px,transparent 2px 14px)"></div>
+  <div style="position:absolute;left:-150px;bottom:-190px;width:460px;height:460px;border:2px solid rgba(255,255,255,.12);border-radius:50%"></div>
+  <div style="position:absolute;inset:0;padding:60px 0 56px;display:flex;flex-direction:column;align-items:center;text-align:center">
+   ${disc(lg,128)}
+   <div style="margin-top:22px;padding:0 20px;${fx}font-weight:700;font-size:14px;letter-spacing:.28em;color:#fff;line-height:1.5">${esc(S.org)}</div>
+   <div style="margin-top:14px;width:46px;height:3px;background:${T.ac}"></div>
+   <div style="margin-top:auto">${l2?disc(l2,104):''}</div>
+  </div>
+ </div>
+ <div style="position:absolute;left:290px;top:0;bottom:0;width:4px;background:${T.ac}"></div>
+ <div style="position:absolute;left:294px;top:0;bottom:0;width:3px;background:#35A7EA;opacity:.8"></div>
+ <div style="position:absolute;left:366px;right:70px;top:58px">
+  <div style="width:56px;height:4px;background:${T.ac}"></div>
+  <div style="margin-top:16px;line-height:1.05"><span data-fit="54" data-w="564" style="display:inline-block;white-space:nowrap;${ft}font-weight:700;letter-spacing:.06em;color:${T.ink}">${esc(S.t1)}</span></div>
+  <div style="margin-top:8px;${fx}font-weight:700;font-size:16px;letter-spacing:.3em;color:${T.ac}">${esc(S.t2)}</div>
+  <div style="margin-top:34px;${fx}font-size:16px;color:${T.mut}">${esc(S.ley)}</div>
+  <div style="margin-top:6px;line-height:1.15"><span data-fit="56" data-w="564" style="display:inline-block;white-space:nowrap;${ft}font-weight:700;color:${T.ink}">${esc(it.n)}</span></div>
+  <div style="margin-top:10px;height:2px;background:linear-gradient(90deg,${T.ac},transparent)"></div>
+  ${it.c?`<div style="margin-top:16px;${fx}font-weight:700;font-size:20px;letter-spacing:.04em;color:${T.ac}">${esc(it.c)}</div>`:''}
+  ${it.k?`<div style="margin-top:3px;${fx}font-weight:600;font-size:17px;color:${T.ink}">${esc(it.k)}</div>`:''}
+  <div style="margin-top:20px;max-width:520px;${fx}font-size:15px;line-height:1.65;color:${T.mut}">${esc(S.cuerpo)}</div>
+ </div>
+ <div style="position:absolute;left:366px;bottom:150px;${fx}font-weight:600;font-size:14px;color:${T.ink}">${esc(S.lugar)}</div>
+ <div style="position:absolute;left:366px;right:70px;bottom:52px;display:flex;align-items:flex-end;gap:24px">${firma(S.f1n,S.f1c)}${firma(S.f2n,S.f2c)}<div style="position:relative;width:104px;height:104px;margin-left:auto;margin-bottom:-6px">${seal(T)}<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#5A3D08"><span style="${fx}font-weight:700;font-size:10px;letter-spacing:.12em">A.F.O.CH</span><span style="${ft}font-weight:700;font-size:26px;line-height:1.05">${esc(S.sello)}</span></div></div></div>
+ </div>`;
+}
+
+function fit(r){r.querySelectorAll('[data-fit]').forEach(e=>{e.style.fontSize='100px';e.style.fontSize=Math.min(+e.dataset.fit,100*e.dataset.w/e.offsetWidth)+'px'})}
+let tok=0,tm;
+async function fonts(){await Promise.all([S.ft,S.fx].flatMap(f=>[400,500,600,700].map(w=>document.fonts.load(`${w} 40px "${f}"`).catch(()=>0))))}
+async function render(){
+ const my=++tok,L=items();escudos();
+ if(S.idx>=L.length)S.idx=0;
+ $('sel').innerHTML=L.map((a,i)=>`<option value="${i}"${i===S.idx?' selected':''}>${esc(a.n)}</option>`).join('');
+ await fonts();if(my!==tok)return;
+ const sc=Math.min(1,($('pv').parentNode.clientWidth-8)/1000,(innerHeight-150)/707);
+ $('pv').innerHTML=`<div style="width:${1000*sc}px;height:${707*sc}px"><div style="width:1000px;height:707px;transform:scale(${sc});transform-origin:0 0">${cert(L[S.idx])}</div></div>`;
+ fit($('pv'));guardar();
+}
+const sched=()=>{clearTimeout(tm);tm=setTimeout(render,120)};
+$('sel').onchange=e=>{S.idx=+e.target.value;render()};
+
+const cssF={};let fallo=false;
+const aData=b=>new Promise(r=>{const l=new FileReader();l.onload=()=>r(l.result);l.readAsDataURL(b)});
+async function fontCSS(names){
+ let out='';
+ for(const n of names){
+  const sp=GF[n];
+  if(!(sp in cssF)){
+   try{
+    let css=await(await fetch('https://fonts.googleapis.com/css2?family='+sp+'&display=swap')).text();
+    css=(css.match(/\/\* latin(?:-ext)? \*\/\s*@font-face\s*\{[^}]*\}/g)||[css]).join('\n');
+    for(const u of new Set(css.match(/https:\/\/[^)\s'"]+/g)||[]))css=css.split(u).join(await aData(await(await fetch(u)).blob()));
+    cssF[sp]=css;
+   }catch(e){cssF[sp]='';fallo=true}
+  }
+  out+=cssF[sp];
+ }
+ return out;
+}
+function toast(m,err){const t=$('toast');t.textContent=m;t.style.background=err?'#b91c1c':'#0b3a66';t.style.display='block';clearTimeout(toast.i);toast.i=setTimeout(()=>t.style.display='none',3500)}
+const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'certificado';
+
+async function bajar(it){
+ await fonts();
+ $('ex').innerHTML=cert(it);fit($('ex'));
+ const n=$('ex').firstChild,css=await fontCSS([S.ft,S.fx]),o={pixelRatio:+$('cal').value,style:{transform:'none'}};
+ if(css)o.fontEmbedCSS=css;
+ await htmlToImage.toPng(n,{...o,pixelRatio:1});
+ const a=document.createElement('a');a.download=`certificado-${slug(it.n)}.png`;a.href=await htmlToImage.toPng(n,o);a.click();
+}
+async function lote(todos){
+ const b=todos?$('dla'):$('dl'),t=b.textContent;b.disabled=true;b.textContent='Generando…';
+ try{
+  const L=items();
+  for(const it of todos?L:[L[S.idx]]){await bajar(it);await new Promise(r=>setTimeout(r,400))}
+  toast(fallo?'Descargado, pero alguna tipografía no se pudo incrustar (revisá la conexión).':(todos?'Certificados descargados.':'Imagen descargada.'),fallo);fallo=false;
+ }catch(e){console.error(e);toast('No se pudo generar la imagen. Probá de nuevo.',1)}
+ b.disabled=false;b.textContent=t;render();
+}
+$('dl').onclick=()=>lote(false);
+$('dla').onclick=()=>lote(true);
+$('pr').onclick=async()=>{
+ await fonts();
+ $('ex').innerHTML=items().map(it=>`<div class="pg">${cert(it)}</div>`).join('');fit($('ex'));
+ setTimeout(()=>window.print(),150);
+};
+addEventListener('afterprint',()=>render());
+
+const leer=(f,max,tipo)=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>{const i=new Image();i.onload=()=>{const s=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);r(c.toDataURL(tipo,.9))};i.src=fr.result};fr.readAsDataURL(f)});
+$('flogo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f){S.logo=await leer(f,800,'image/png');render()}};
+$('flogo2').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f){S.logo2=await leer(f,800,'image/png');render()}};
+$('qlogo').onclick=()=>{S.logo='';LOGO='';render()};
+$('qlogo2').onclick=()=>{S.logo2='';render()};
+document.addEventListener('change',async e=>{const i=e.target.dataset.esc;if(i===undefined)return;const f=e.target.files[0];e.target.value='';if(f){ESC[CL[i]]=await leer(f,600,'image/png');gEsc();render()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-qesc]');if(b){delete ESC[CL[b.dataset.qesc]];gEsc();render()}});
+
+const tile=(k,v,h)=>`<button type="button" class="tile" data-s="${k}" data-v="${esc(v)}">${h}</button>`;
+$('t-tema').innerHTML=Object.entries(TEMAS).map(([k,t])=>tile('tema',k,`<i class="sw" style="background:linear-gradient(135deg,${t.p1},${t.p2});border:1px solid #cbd5e1"><b style="background:${t.ac}"></b></i>${t.n}`)).join('');
+$('t-dis').innerHTML=Object.entries(DIS).map(([k,d])=>tile('dis',k,`${d.n}<small>${d.s}</small>`)).join('');
+$('t-ft').innerHTML=Object.keys(FT).map(n=>tile('ft',n,`<span style="font-family:'${n}';font-size:24px;line-height:1.1;font-weight:700">Aa</span><small>${n}</small>`)).join('');
+$('t-fx').innerHTML=Object.keys(FX).map(n=>tile('fx',n,`<span style="font-family:'${n}';font-size:22px;line-height:1.1;font-weight:600">Aa</span><small>${n}</small>`)).join('');
+const marcar=()=>document.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',S[b.dataset.s]===b.dataset.v));
+document.querySelectorAll('[data-k]').forEach(el=>{el.value=S[el.dataset.k]});
+document.addEventListener('input',e=>{const t=e.target,k=t.dataset.k;if(!k)return;S[k]=t.value;sched()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){S[b.dataset.s]=b.dataset.v;marcar();render()}});
+addEventListener('resize',sched);
+marcar();render();
+
+// Logo de la liga (afoch-logo.png junto a este archivo)
+{const i=new Image();i.onload=()=>{try{const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;c.getContext('2d').drawImage(i,0,0);LOGO=c.toDataURL('image/png')}catch(e){LOGO=i.src}render()};i.src='afoch-logo.png'}
+</script>
+</body>
+</html>
