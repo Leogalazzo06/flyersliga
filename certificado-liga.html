@@ -48,7 +48,7 @@ input[type=text],textarea,select{width:100%;margin-top:4px;border:1px solid #e2e
 <main>
 <div>
   <section><h2>Destinatarios</h2>
-    <label>Uno por renglón: Nombre; Cargo; Club<textarea data-k="lista" rows="5"></textarea></label>
+    <label>Uno por renglón: Club; Cargo; Nombre (opcional)<textarea data-k="lista" rows="5"></textarea></label><p style="margin:-2px 0 10px;font-size:10px;font-weight:600;color:#94a3b8">Sin nombre, el certificado queda con una línea en blanco para escribirlo a mano.</p>
     <label style="margin:0">Vista previa de<select id="sel"></select></label>
   </section>
   <section><h2>Textos</h2>
@@ -99,13 +99,15 @@ const FT={'Cinzel':'Cinzel:wght@500;700','Playfair Display':'Playfair+Display:wg
 const FX={'Lora':'Lora:wght@400;600','Montserrat':'Montserrat:wght@500;700'};
 const GF={...FT,...FX};
 const K='afoch_cert_v1';
-let S={lista:'Nombre y Apellido; Delegado; Club Atlético Ejemplo\nNombre y Apellido; Presidente; Club Deportivo Ejemplo',
+const LISTA0='Club Atlético Ejemplo; Delegado\nClub Deportivo Ejemplo; Delegado\nClub Social Ejemplo; Presidente; Nombre Apellido';
+let S={v:2,lista:LISTA0,
  org:'LIGA A.F.O.CH',t1:'CERTIFICADO',t2:'DE RECONOCIMIENTO',ley:'Se otorga el presente a',
  cuerpo:'En reconocimiento a su compromiso, dedicación y valioso aporte al desarrollo del fútbol de nuestra región durante la temporada 2026.',
  lugar:'Villa Ángela, Chaco, diciembre de 2026',sello:'2026',
  f1n:'',f1c:'Presidente de la Liga',f2n:'',f2c:'Secretario de la Liga',
  dis:'inst',tema:'marfil',ft:'Cinzel',fx:'Lora',idx:0,logo:'',logo2:''};
 try{Object.assign(S,JSON.parse(localStorage[K]||'{}'))}catch(e){}
+if(S.v!==2){S.v=2;S.lista=LISTA0}
 if(!TEMAS[S.tema])S.tema='marfil';if(!DIS[S.dis])S.dis='inst';if(!FT[S.ft])S.ft='Cinzel';if(!FX[S.fx])S.fx='Lora';
 S.logo='';S.logo2='';
 const guardar=()=>{try{const{logo,logo2,...r}=S;localStorage[K]=JSON.stringify(r)}catch(e){}};
@@ -118,7 +120,7 @@ function escudos(){
  CL=[...new Set(items().map(a=>a.k).filter(Boolean))];
  $('escudos').innerHTML=CL.length?CL.map((k,i)=>`<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span style="width:38px;height:38px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;display:flex;align-items:center;justify-content:center;flex:none">${ESC[k]?`<img src="${ESC[k]}" style="max-width:32px;max-height:32px">`:''}</span><b style="flex:1;font-size:11px;color:#334155">${esc(k)}</b><label class="btn" style="margin:0">Subir<input type="file" accept="image/*" data-esc="${i}" hidden></label>${ESC[k]?`<button type="button" class="btn" data-qesc="${i}">Quitar</button>`:''}</div>`).join(''):'<p style="margin:0;font-size:11px;font-weight:600;color:#94a3b8">Cargá el club en cada renglón de Destinatarios y acá aparece para subir su escudo.</p>';
 }
-const items=()=>{const a=S.lista.split('\n').map(l=>l.split(/[;|]/).map(s=>s.trim())).filter(a=>a[0]).map(a=>({n:a[0],c:a[1]||'',k:a[2]||''}));return a.length?a:[{n:'Nombre y Apellido',c:'',k:''}]};
+const items=()=>{const a=S.lista.split('\n').map(l=>l.split(/[;|]/).map(s=>s.trim())).filter(a=>a[0]).map(a=>({k:a[0],c:a[1]||'',n:a[2]||''}));return a.length?a:[{k:'Nombre del club',c:'',n:''}]};
 
 function seal(T){
  let p='';for(let i=0;i<48;i++){const r=i%2?41:47,a=i*Math.PI/24;p+=`${(50+r*Math.sin(a)).toFixed(1)},${(50-r*Math.cos(a)).toFixed(1)} `}
@@ -140,7 +142,7 @@ function certA(it){
   <div style="margin-top:14px;line-height:1"><span data-fit="64" data-w="640" style="display:inline-block;white-space:nowrap;${ft}font-weight:700;letter-spacing:.08em;color:${T.ink}">${esc(S.t1)}</span></div>
   <div style="margin-top:12px;display:flex;align-items:center;gap:16px">${rule}<span style="${fx}font-weight:700;font-size:20px;letter-spacing:.3em;color:${T.ac}">${esc(S.t2)}</span>${rule}</div>
   <div style="margin-top:26px;${fx}font-size:17px;color:${T.mut}">${esc(S.ley)}</div>
-  <div style="margin-top:8px;line-height:1.15;border-bottom:2px solid ${T.ac};padding:0 20px 8px"><span data-fit="62" data-w="720" style="display:inline-block;white-space:nowrap;${ft}font-weight:700;color:${T.ink}">${esc(it.n)}</span></div>
+  <div style="margin-top:8px;line-height:1.15;border-bottom:2px solid ${T.ac};padding:0 20px 8px">${it.n?`<span data-fit="62" data-w="720" style="display:inline-block;white-space:nowrap;${ft}font-weight:700;color:${T.ink}">${esc(it.n)}</span>`:'<div style="width:640px;height:60px"></div>'}</div>
   ${it.c?`<div style="margin-top:14px;${ft}font-weight:700;font-size:22px;letter-spacing:.06em;color:${T.ac}">${esc(it.c)}</div>`:''}
   ${it.k?`<div style="margin-top:4px;${fx}font-weight:600;font-size:18px;color:${T.ink}">${esc(it.k)}</div>`:''}
   <div style="margin-top:16px;max-width:640px;${fx}font-size:16px;line-height:1.6;color:${T.mut}">${esc(S.cuerpo)}</div>
@@ -173,8 +175,8 @@ function certB(it){
   <div style="margin-top:16px;line-height:1.05"><span data-fit="54" data-w="564" style="display:inline-block;white-space:nowrap;${ft}font-weight:700;letter-spacing:.06em;color:${T.ink}">${esc(S.t1)}</span></div>
   <div style="margin-top:8px;${fx}font-weight:700;font-size:16px;letter-spacing:.3em;color:${T.ac}">${esc(S.t2)}</div>
   <div style="margin-top:34px;${fx}font-size:16px;color:${T.mut}">${esc(S.ley)}</div>
-  <div style="margin-top:6px;line-height:1.15"><span data-fit="56" data-w="564" style="display:inline-block;white-space:nowrap;${ft}font-weight:700;color:${T.ink}">${esc(it.n)}</span></div>
-  <div style="margin-top:10px;height:2px;background:linear-gradient(90deg,${T.ac},transparent)"></div>
+  <div style="margin-top:6px;line-height:1.15">${it.n?`<span data-fit="56" data-w="564" style="display:inline-block;white-space:nowrap;${ft}font-weight:700;color:${T.ink}">${esc(it.n)}</span>`:'<div style="height:64px"></div>'}</div>
+  <div style="margin-top:10px;height:2px;background:${it.n?`linear-gradient(90deg,${T.ac},transparent)`:T.ac}"></div>
   ${it.c?`<div style="margin-top:16px;${fx}font-weight:700;font-size:20px;letter-spacing:.04em;color:${T.ac}">${esc(it.c)}</div>`:''}
   ${it.k?`<div style="margin-top:3px;${fx}font-weight:600;font-size:17px;color:${T.ink}">${esc(it.k)}</div>`:''}
   <div style="margin-top:20px;max-width:520px;${fx}font-size:15px;line-height:1.65;color:${T.mut}">${esc(S.cuerpo)}</div>
@@ -190,7 +192,7 @@ async function fonts(){await Promise.all([S.ft,S.fx].flatMap(f=>[400,500,600,700
 async function render(){
  const my=++tok,L=items();escudos();
  if(S.idx>=L.length)S.idx=0;
- $('sel').innerHTML=L.map((a,i)=>`<option value="${i}"${i===S.idx?' selected':''}>${esc(a.n)}</option>`).join('');
+ $('sel').innerHTML=L.map((a,i)=>`<option value="${i}"${i===S.idx?' selected':''}>${esc(a.k+(a.c?' · '+a.c:'')+(a.n?' · '+a.n:''))}</option>`).join('');
  await fonts();if(my!==tok)return;
  const sc=Math.min(1,($('pv').parentNode.clientWidth-8)/1000,(innerHeight-150)/707);
  $('pv').innerHTML=`<div style="width:${1000*sc}px;height:${707*sc}px"><div style="width:1000px;height:707px;transform:scale(${sc});transform-origin:0 0">${cert(L[S.idx])}</div></div>`;
@@ -226,7 +228,7 @@ async function bajar(it){
  const n=$('ex').firstChild,css=await fontCSS([S.ft,S.fx]),o={pixelRatio:+$('cal').value,style:{transform:'none'}};
  if(css)o.fontEmbedCSS=css;
  await htmlToImage.toPng(n,{...o,pixelRatio:1});
- const a=document.createElement('a');a.download=`certificado-${slug(it.n)}.png`;a.href=await htmlToImage.toPng(n,o);a.click();
+ const a=document.createElement('a');a.download=`certificado-${slug(it.n||it.k+' '+it.c)}.png`;a.href=await htmlToImage.toPng(n,o);a.click();
 }
 async function lote(todos){
  const b=todos?$('dla'):$('dl'),t=b.textContent;b.disabled=true;b.textContent='Generando…';
