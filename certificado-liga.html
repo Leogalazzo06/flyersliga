@@ -33,6 +33,8 @@ input[type=text],textarea,select{width:100%;margin-top:4px;border:1px solid #e2e
 .vw{position:sticky;top:12px;display:flex;flex-direction:column;align-items:center;gap:12px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 #pv>div{border-radius:6px;overflow:hidden;box-shadow:0 8px 28px rgba(15,23,42,.25)}
+#pv img[data-sig]{cursor:grab;touch-action:none;outline:1px dashed transparent}
+#pv img[data-sig]:hover{outline-color:#0673C8}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);padding:10px 16px;border-radius:99px;color:#fff;font-size:12px;font-weight:700;background:#0b3a66;display:none}
 @page{size:A4 landscape;margin:0}
 @media print{
@@ -58,13 +60,20 @@ input[type=text],textarea,select{width:100%;margin-top:4px;border:1px solid #e2e
     <label>Leyenda sobre el nombre<input type="text" data-k="ley"></label>
     <label>Texto del reconocimiento<textarea data-k="cuerpo" rows="3"></textarea></label>
     <label>Lugar y fecha<input type="text" data-k="lugar"></label>
-    <label>Sello (año)<input type="text" data-k="sello"></label>
+    <label>Sello (año)<input type="text" data-k="sello"></label><label>Franja: etiqueta<input type="text" data-k="bt"></label><label>Franja: año grande<input type="text" data-k="by"></label><label style="margin:0">Franja: lema (separá con · o con renglones)<textarea data-k="lema" rows="2"></textarea></label>
   </section>
   <section><h2>Firmas</h2>
     <label>Firma izquierda: nombre<input type="text" data-k="f1n"></label>
     <label>Firma izquierda: cargo<input type="text" data-k="f1c"></label>
     <label>Firma derecha: nombre<input type="text" data-k="f2n"></label>
-    <label style="margin:0">Firma derecha: cargo<input type="text" data-k="f2c"></label>
+    <label style="margin:0 0 10px">Firma derecha: cargo<input type="text" data-k="f2c"></label><label class="btn" style="margin:0 6px 8px 0">Imagen firma izquierda<input id="fsig1" type="file" accept="image/*" hidden></label><button type="button" class="btn" id="qsig1">Quitar</button><br><label class="btn" style="margin:0 6px 0 0">Imagen firma derecha<input id="fsig2" type="file" accept="image/*" hidden></label><button type="button" class="btn" id="qsig2">Quitar</button><p style="margin:8px 0 0;font-size:10px;font-weight:600;color:#94a3b8">Se quita el fondo blanco solo. En los temas oscuros la firma sale en blanco.</p>
+    <h3>Tamaño y posición</h3>
+    <p style="margin:0 0 8px;font-size:10px;font-weight:600;color:#94a3b8">También podés arrastrar cada firma directo en la vista previa.</p>
+    <div class="g"><label>Izq. · tamaño<input type="range" min="40" max="180" data-k="sz1" style="width:100%"></label><label>Der. · tamaño<input type="range" min="40" max="180" data-k="sz2" style="width:100%"></label>
+    <label>Izq. · horizontal<input type="range" min="-250" max="250" data-k="sx1" style="width:100%"></label><label>Der. · horizontal<input type="range" min="-250" max="250" data-k="sx2" style="width:100%"></label>
+    <label>Izq. · vertical<input type="range" min="-150" max="150" data-k="sy1" style="width:100%"></label><label>Der. · vertical<input type="range" min="-150" max="150" data-k="sy2" style="width:100%"></label></div>
+    <label>Separación de los bordes (bloques de firma)<input type="range" min="0" max="60" data-k="mg" style="width:100%"></label>
+    <button type="button" class="btn" id="rsig">Restablecer firmas</button>
   </section>
   <section><h2>Diseño</h2><div id="t-dis" class="g" style="margin-bottom:10px"></div><div id="t-tema" class="g"></div></section>
   <section><h2>Tipografías</h2>
@@ -105,7 +114,7 @@ let S={v:2,lista:LISTA0,
  cuerpo:'En reconocimiento a su compromiso, dedicación y valioso aporte al desarrollo del fútbol de nuestra región durante la temporada 2026.',
  lugar:'Villa Ángela, Chaco, diciembre de 2026',sello:'2026',
  f1n:'',f1c:'Presidente de la Liga',f2n:'',f2c:'Secretario de la Liga',
- dis:'inst',tema:'marfil',ft:'Cinzel',fx:'Lora',idx:0,logo:'',logo2:''};
+ dis:'inst',bt:'TEMPORADA',by:'2026',lema:'Pasión · Compromiso · Juego limpio',sz1:90,sx1:0,sy1:0,sz2:90,sx2:0,sy2:0,mg:0,tema:'marfil',ft:'Cinzel',fx:'Lora',idx:0,logo:'',logo2:''};
 try{Object.assign(S,JSON.parse(localStorage[K]||'{}'))}catch(e){}
 if(S.v!==2){S.v=2;S.lista=LISTA0}
 if(!TEMAS[S.tema])S.tema='marfil';if(!DIS[S.dis])S.dis='inst';if(!FT[S.ft])S.ft='Cinzel';if(!FX[S.fx])S.fx='Lora';
@@ -116,6 +125,9 @@ let LOGO='';
 let ESC={};try{ESC=JSON.parse(localStorage.afoch_cert_esc||'{}')}catch(e){}
 const gEsc=()=>{try{localStorage.afoch_cert_esc=JSON.stringify(ESC)}catch(e){toast('No hay espacio para guardar más escudos.',1)}};
 let CL=[];
+let PSC=1,drag=null;
+let SIG={};try{SIG=JSON.parse(localStorage.afoch_cert_sig||'{}')}catch(e){}
+const gSig=()=>{try{localStorage.afoch_cert_sig=JSON.stringify(SIG)}catch(e){toast('No hay espacio para guardar la firma.',1)}};
 function escudos(){
  CL=[...new Set(items().map(a=>a.k).filter(Boolean))];
  $('escudos').innerHTML=CL.length?CL.map((k,i)=>`<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span style="width:38px;height:38px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;display:flex;align-items:center;justify-content:center;flex:none">${ESC[k]?`<img src="${ESC[k]}" style="max-width:32px;max-height:32px">`:''}</span><b style="flex:1;font-size:11px;color:#334155">${esc(k)}</b><label class="btn" style="margin:0">Subir<input type="file" accept="image/*" data-esc="${i}" hidden></label>${ESC[k]?`<button type="button" class="btn" data-qesc="${i}">Quitar</button>`:''}</div>`).join(''):'<p style="margin:0;font-size:11px;font-weight:600;color:#94a3b8">Cargá el club en cada renglón de Destinatarios y acá aparece para subir su escudo.</p>';
@@ -127,12 +139,13 @@ function seal(T){
  return`<svg width="104" height="104" viewBox="0 0 100 100" style="display:block"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F7DE94"/><stop offset=".5" stop-color="#D9A93A"/><stop offset="1" stop-color="#A97A1E"/></linearGradient></defs><polygon points="${p}" fill="url(#sg)"/><circle cx="50" cy="50" r="34" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/><circle cx="50" cy="50" r="30" fill="none" stroke="#7A5512" stroke-opacity=".5" stroke-width="1"/></svg>`;
 }
 
+function sg(g,m){const u=SIG[g];if(!u)return'';const dk=TEMAS[S.tema].ink==='#FFFFFF';return`<img data-sig="${g}" src="${u}" style="display:block;margin:${m};height:${+S['sz'+g]||90}px;max-width:${(+S['sz'+g]||90)*3.2}px;width:auto;object-fit:contain;position:relative;z-index:2;transform:translate(${+S['sx'+g]||0}px,${+S['sy'+g]||0}px)${dk?';filter:brightness(0) invert(1)':''}">`}
 function certA(it){
- const T=TEMAS[S.tema],ft=`font-family:'${S.ft}';`,fx=`font-family:'${S.fx}';`,lg=S.logo||LOGO,l2=ESC[it.k]||S.logo2;
+ const T=TEMAS[S.tema],ft=`font-family:'${S.ft}';`,fx=`font-family:'${S.fx}';`,lg=S.logo||LOGO,l2=ESC[it.k]||S.logo2;const mg=+S.mg||0,sgH=Math.max(SIG[1]?+S.sz1||90:0,SIG[2]?+S.sz2||90:0);
  const im=(src,sz)=>src?`<img src="${src}" style="height:${sz}px;max-width:${sz*1.5}px;object-fit:contain;display:block">`:'';
  const cor=['left:20px;top:20px','right:20px;top:20px','left:20px;bottom:20px','right:20px;bottom:20px'].map(p=>`<i style="position:absolute;${p};width:16px;height:16px;background:${T.ac};transform:rotate(45deg)"></i>`).join('');
  const marca=lg?`<img src="${lg}" style="position:absolute;left:50%;top:53%;width:420px;transform:translate(-50%,-50%);opacity:.06;filter:grayscale(1)">`:'';
- const firma=(n,c)=>`<div style="width:250px;text-align:center"><div style="border-top:1.5px solid ${T.ink};padding-top:7px">${n.trim()?`<div style="${fx}font-weight:600;font-size:16px;color:${T.ink}">${esc(n)}</div>`:''}<div style="${fx}font-size:14px;color:${T.mut};margin-top:2px">${esc(c)}</div></div></div>`;
+ const firma=(n,c,g)=>`<div style="width:250px;text-align:center">${sg(g,'0 auto -6px')}<div style="border-top:1.5px solid ${T.ink};padding-top:7px">${n.trim()?`<div style="${fx}font-weight:600;font-size:16px;color:${T.ink}">${esc(n)}</div>`:''}<div style="${fx}font-size:14px;color:${T.mut};margin-top:2px">${esc(c)}</div></div></div>`;
  const rule=`<span style="width:90px;height:2px;background:${T.ac}"></span>`;
  return`<div style="position:relative;width:1000px;height:707px;overflow:hidden;background:linear-gradient(150deg,${T.p1},${T.p2});${fx}color:${T.ink}">
  <div style="position:absolute;inset:16px;border:4px solid ${T.fr}"></div><div style="position:absolute;inset:28px;border:1.5px solid ${T.ac}"></div>${cor}${marca}
@@ -148,24 +161,33 @@ function certA(it){
   <div style="margin-top:16px;max-width:640px;${fx}font-size:16px;line-height:1.6;color:${T.mut}">${esc(S.cuerpo)}</div>
   <div style="margin-top:14px;${fx}font-weight:600;font-size:15px;color:${T.ink}">${esc(S.lugar)}</div>
  </div>
- <div style="position:absolute;left:100px;right:100px;bottom:56px;display:flex;justify-content:space-between;align-items:flex-end">${firma(S.f1n,S.f1c)}<div style="position:relative;width:104px;height:104px;margin-bottom:-6px">${seal(T)}<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#5A3D08"><span style="${fx}font-weight:700;font-size:10px;letter-spacing:.12em">A.F.O.CH</span><span style="${ft}font-weight:700;font-size:26px;line-height:1.05">${esc(S.sello)}</span></div></div>${firma(S.f2n,S.f2c)}</div>
+ <div style="position:absolute;left:${100+mg}px;right:${100+mg}px;bottom:56px;display:flex;justify-content:space-between;align-items:flex-end">${firma(S.f1n,S.f1c,1)}<div style="position:relative;width:104px;height:104px;margin-bottom:-6px">${seal(T)}<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#5A3D08"><span style="${fx}font-weight:700;font-size:10px;letter-spacing:.12em">A.F.O.CH</span><span style="${ft}font-weight:700;font-size:26px;line-height:1.05">${esc(S.sello)}</span></div></div>${firma(S.f2n,S.f2c,2)}</div>
  </div>`;
 }
 
+function bandMid(T,ft,fx){
+ const lm=(S.lema||'').split(/\s*[·\n]\s*/).filter(Boolean);
+ const dm=`<i style="display:block;width:7px;height:7px;background:${T.ac};transform:rotate(45deg)"></i>`;
+ if(!S.bt&&!S.by&&!lm.length)return'<div style="flex:1"></div>';
+ return`<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:0 20px;position:relative">
+ ${S.bt||S.by?`<div>${S.bt?`<div style="${fx}font-weight:700;font-size:13px;letter-spacing:.4em;margin-right:-.4em;color:rgba(255,255,255,.8)">${esc(S.bt)}</div>`:''}${S.by?`<div style="${ft}font-weight:700;font-size:68px;line-height:1.05;white-space:nowrap;color:${T.ac}">${esc(S.by)}</div>`:''}</div>`:''}
+ ${lm.length?`<div style="display:flex;flex-direction:column;align-items:center;gap:9px">${lm.map(w=>`<span style="${fx}font-weight:600;font-size:14px;letter-spacing:.22em;margin-right:-.22em;color:#fff;text-transform:uppercase">${esc(w)}</span>`).join(dm)}</div>`:''}
+ </div>`;
+}
 function cert(it){return S.dis==='inst'?certB(it):certA(it)}
 function certB(it){
- const T=TEMAS[S.tema],ft=`font-family:'${S.ft}';`,fx=`font-family:'${S.fx}';`,lg=S.logo||LOGO,l2=ESC[it.k]||S.logo2;
+ const T=TEMAS[S.tema],ft=`font-family:'${S.ft}';`,fx=`font-family:'${S.fx}';`,lg=S.logo||LOGO,l2=ESC[it.k]||S.logo2;const mg=+S.mg||0,sgH=Math.max(SIG[1]?+S.sz1||90:0,SIG[2]?+S.sz2||90:0);
  const disc=(src,sz)=>`<div style="width:${sz}px;height:${sz}px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.3);flex:none">${src?`<img src="${src}" style="max-width:78%;max-height:78%;object-fit:contain">`:''}</div>`;
- const firma=(n,c)=>`<div style="width:210px"><div style="height:1.5px;background:${T.ink};opacity:.8"></div><div style="padding-top:7px">${n.trim()?`<div style="${fx}font-weight:600;font-size:15px;color:${T.ink}">${esc(n)}</div>`:''}<div style="${fx}font-size:13px;color:${T.mut};margin-top:2px">${esc(c)}</div></div></div>`;
+ const firma=(n,c,g)=>`<div style="flex:0 1 210px;min-width:0">${sg(g,'0 0 -6px')}<div style="height:1.5px;background:${T.ink};opacity:.8"></div><div style="padding-top:7px">${n.trim()?`<div style="${fx}font-weight:600;font-size:15px;color:${T.ink}">${esc(n)}</div>`:''}<div style="${fx}font-size:13px;color:${T.mut};margin-top:2px">${esc(c)}</div></div></div>`;
  return`<div style="position:relative;width:1000px;height:707px;overflow:hidden;background:linear-gradient(150deg,${T.p1},${T.p2});${fx}color:${T.ink}">
  <div style="position:absolute;left:0;top:0;bottom:0;width:290px;background:linear-gradient(170deg,${T.bd1},${T.bd2});overflow:hidden">
   <div style="position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.045) 0 2px,transparent 2px 14px)"></div>
-  <div style="position:absolute;left:-150px;bottom:-190px;width:460px;height:460px;border:2px solid rgba(255,255,255,.12);border-radius:50%"></div>
+  <svg width="290" height="707" viewBox="0 0 290 707" fill="none" stroke="rgba(255,255,255,.11)" stroke-width="2" style="position:absolute;left:0;top:0"><circle cx="145" cy="400" r="80"/><line x1="0" y1="400" x2="290" y2="400"/><circle cx="145" cy="400" r="4" fill="rgba(255,255,255,.11)"/><rect x="60" y="610" width="170" height="130"/><rect x="105" y="670" width="80" height="70"/></svg>
   <div style="position:absolute;inset:0;padding:60px 0 56px;display:flex;flex-direction:column;align-items:center;text-align:center">
    ${disc(lg,128)}
    <div style="margin-top:22px;padding:0 20px;${fx}font-weight:700;font-size:14px;letter-spacing:.28em;color:#fff;line-height:1.5">${esc(S.org)}</div>
    <div style="margin-top:14px;width:46px;height:3px;background:${T.ac}"></div>
-   <div style="margin-top:auto">${l2?disc(l2,104):''}</div>
+   ${bandMid(T,ft,fx)}<div>${l2?disc(l2,104):''}</div>
   </div>
  </div>
  <div style="position:absolute;left:290px;top:0;bottom:0;width:4px;background:${T.ac}"></div>
@@ -181,8 +203,8 @@ function certB(it){
   ${it.k?`<div style="margin-top:3px;${fx}font-weight:600;font-size:17px;color:${T.ink}">${esc(it.k)}</div>`:''}
   <div style="margin-top:20px;max-width:520px;${fx}font-size:15px;line-height:1.65;color:${T.mut}">${esc(S.cuerpo)}</div>
  </div>
- <div style="position:absolute;left:366px;bottom:150px;${fx}font-weight:600;font-size:14px;color:${T.ink}">${esc(S.lugar)}</div>
- <div style="position:absolute;left:366px;right:70px;bottom:52px;display:flex;align-items:flex-end;gap:24px">${firma(S.f1n,S.f1c)}${firma(S.f2n,S.f2c)}<div style="position:relative;width:104px;height:104px;margin-left:auto;margin-bottom:-6px">${seal(T)}<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#5A3D08"><span style="${fx}font-weight:700;font-size:10px;letter-spacing:.12em">A.F.O.CH</span><span style="${ft}font-weight:700;font-size:26px;line-height:1.05">${esc(S.sello)}</span></div></div></div>
+ <div style="position:absolute;left:366px;bottom:${sgH?Math.max(150,sgH+126):150}px;${fx}font-weight:600;font-size:14px;color:${T.ink}">${esc(S.lugar)}</div>
+ <div style="position:absolute;left:366px;right:${70+mg}px;bottom:52px;display:flex;align-items:flex-end;gap:24px">${firma(S.f1n,S.f1c,1)}${firma(S.f2n,S.f2c,2)}<div style="position:relative;width:104px;height:104px;margin-left:auto;margin-bottom:-6px">${seal(T)}<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#5A3D08"><span style="${fx}font-weight:700;font-size:10px;letter-spacing:.12em">A.F.O.CH</span><span style="${ft}font-weight:700;font-size:26px;line-height:1.05">${esc(S.sello)}</span></div></div></div>
  </div>`;
 }
 
@@ -194,7 +216,7 @@ async function render(){
  if(S.idx>=L.length)S.idx=0;
  $('sel').innerHTML=L.map((a,i)=>`<option value="${i}"${i===S.idx?' selected':''}>${esc(a.k+(a.c?' · '+a.c:'')+(a.n?' · '+a.n:''))}</option>`).join('');
  await fonts();if(my!==tok)return;
- const sc=Math.min(1,($('pv').parentNode.clientWidth-8)/1000,(innerHeight-150)/707);
+ const sc=Math.min(1,($('pv').parentNode.clientWidth-8)/1000,(innerHeight-150)/707);PSC=sc;
  $('pv').innerHTML=`<div style="width:${1000*sc}px;height:${707*sc}px"><div style="width:1000px;height:707px;transform:scale(${sc});transform-origin:0 0">${cert(L[S.idx])}</div></div>`;
  fit($('pv'));guardar();
 }
@@ -253,6 +275,22 @@ $('flogo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f){
 $('flogo2').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f){S.logo2=await leer(f,800,'image/png');render()}};
 $('qlogo').onclick=()=>{S.logo='';LOGO='';render()};
 $('qlogo2').onclick=()=>{S.logo2='';render()};
+const firmaImg=f=>new Promise((r,j)=>{const fr=new FileReader();fr.onerror=j;fr.onload=()=>{const i=new Image();i.onerror=j;i.onload=()=>{
+ const k=Math.min(1,900/i.width),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);
+ const x=c.getContext('2d');x.drawImage(i,0,0,c.width,c.height);
+ const d=x.getImageData(0,0,c.width,c.height),p=d.data;
+ for(let q=0;q<p.length;q+=4){const m=Math.min(p[q],p[q+1],p[q+2]);p[q+3]=Math.round(p[q+3]*Math.max(0,Math.min(1,(235-m)/150)))}
+ x.putImageData(d,0,0);
+ let x0=c.width,y0=c.height,x1=0,y1=0;
+ for(let y=0;y<c.height;y++)for(let xx=0;xx<c.width;xx++)if(p[(y*c.width+xx)*4+3]>25){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(y<y0)y0=y;if(y>y1)y1=y}
+ if(x1<=x0||y1<=y0){r(c.toDataURL('image/png'));return}
+ const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height);
+ r(o.toDataURL('image/png'))};i.src=fr.result};fr.readAsDataURL(f)});
+[1,2].forEach(n=>{$('fsig'+n).onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f){try{SIG[n]=await firmaImg(f);gSig();render()}catch(err){toast('No se pudo leer la imagen de la firma.',1)}}};$('qsig'+n).onclick=()=>{delete SIG[n];gSig();render()}});
+$('rsig').onclick=()=>{Object.assign(S,{sz1:90,sx1:0,sy1:0,sz2:90,sx2:0,sy2:0,mg:0});document.querySelectorAll('[data-k]').forEach(el=>{el.value=S[el.dataset.k]});render()};
+$('pv').addEventListener('pointerdown',e=>{const im=e.target.closest('img[data-sig]');if(!im)return;e.preventDefault();const g=im.dataset.sig;drag={g,x:e.clientX,y:e.clientY,sx:+S['sx'+g]||0,sy:+S['sy'+g]||0,im};im.setPointerCapture(e.pointerId);im.style.cursor='grabbing'});
+$('pv').addEventListener('pointermove',e=>{if(!drag)return;const g=drag.g;S['sx'+g]=Math.round(drag.sx+(e.clientX-drag.x)/PSC);S['sy'+g]=Math.round(drag.sy+(e.clientY-drag.y)/PSC);drag.im.style.transform=`translate(${S['sx'+g]}px,${S['sy'+g]}px)`;document.querySelector(`[data-k=sx${g}]`).value=S['sx'+g];document.querySelector(`[data-k=sy${g}]`).value=S['sy'+g]});
+addEventListener('pointerup',()=>{if(drag){drag=null;guardar()}});
 document.addEventListener('change',async e=>{const i=e.target.dataset.esc;if(i===undefined)return;const f=e.target.files[0];e.target.value='';if(f){ESC[CL[i]]=await leer(f,600,'image/png');gEsc();render()}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-qesc]');if(b){delete ESC[CL[b.dataset.qesc]];gEsc();render()}});
 
